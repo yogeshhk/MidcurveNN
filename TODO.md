@@ -3,6 +3,44 @@
 Index only, not a duplicate: points at where the real plans/status live so "what's next" from the
 repo root gives a global picture without digging through every subfolder.
 
+## Next: benchmark and research programme (author, 2026-12-24)
+
+This section comes first; everything below it is older. Rule: few critical fixes, new work beside the old, one new
+approach open at a time. The correct answer is the clean CAD midcurve, not the medial axis.
+
+**Critical fixes**
+- [ ] Finish the repository history clean-up, then work only from a fresh clone.
+- [ ] README: replace the first picture (it shows a failed old prediction), update the status block, add EquiCollapse with its
+      limits, remove the legacy recipe, name `src/environment_genai.yml` and the shallow clone.
+- [ ] CONTRIBUTING: remove both `prepare_data.py` steps (it deletes data); correct the environment and test paths.
+- [ ] `RESULTS_graph.md`: "never trained on" becomes "files not used in training; the generator makes the same shapes".
+      `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed.
+- [ ] README, slides, two-pager and carousel: remove or label the leaked Qwen and Nemotron numbers.
+- [ ] Mark the Comprehensive draft and both newer TopoVal drafts "do not submit".
+- [ ] `run_all_tests.py`: return an error when a suite fails; mark the known old failures.
+- [ ] Build `environment_genai.yml` once from scratch and record the result.
+- [ ] Check that the publisher PDFs under `publications/Midsurface_PhDThesis/` may be shared; if not, link the DOI.
+
+**Survey first (2D midcurves only)**
+- [ ] Reading table: every paper opened and read; input, output, branches, holes, arcs, data, metric, code, limits.
+- [ ] Search log, then the gap analysis (methods against abilities), then the survey note and paper.
+
+**Benchmark in `src/bench/`**
+- [ ] One master JSON per shape; pictures, graphs and text are generated from it; fixed split lists.
+- [ ] One scoring script, tested on cases with known answers.
+- [ ] Generator of shape families with exact answers; some families never shown in training.
+- [ ] Import the PhD shapes and make a picture sheet of them with their stored midcurves.
+- [ ] Author (later): mark each PhD midcurve right or wrong. Until then they are not an answer key, because they are the
+      output of the author's own algorithm.
+- [ ] Score the rules, then the existing methods with at least three seeds, then adapted methods of other people.
+
+**New approaches**
+- [ ] After the benchmark: one folder each in `src/<approach>/methods/`, following the author's local research plan.
+
+**Papers**
+- [ ] `publications/shared/` and `publications/papers/<topic>/`, starting with the survey; copy only, move nothing.
+- [ ] Correct the bibliography entries before any reuse; delete those that cannot be found.
+
 ## Current plan -- 2026-11-02
 
 Work has resumed as three independent tracks, each driven by its own `run.py`
