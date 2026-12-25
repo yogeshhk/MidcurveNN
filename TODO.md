@@ -7,6 +7,23 @@ repo root gives a global picture without digging through every subfolder.
 - [ ] Commit and push the README positioning, this file and the LinkedIn draft.
 - [ ] Finish the repository history clean-up, then work from a fresh clone (commit first, or today's changes are lost).
 
+## Checks (author, 2026-12-25)
+In order. Each is ticked only when the author has seen it.
+
+**Before the Sunday post (2026-12-27)**
+- [ ] Clone and run: from a fresh clone, follow the README and run the code. Not yet tried. The post asks people to do
+  this before contacting, so it must work first.
+- [ ] Post `publications/linkedin_post_2026-12-25.md` (drafted, with that contact condition) after the check above.
+
+**Research**
+- [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. One curated dataset for all approaches: not done.
+- [ ] Benchmark the existing approaches: not done (no run on the golden data yet).
+- [ ] New papers folder, reorganised beside the old papers: not done.
+- [ ] Paper on the new approach: not started. `publications/RESEARCH_SUMMARY.md` is written.
+- [ ] New `.tex` files for the slide deck: not done.
+- [ ] Co-scientist way of working: stated in `CLAUDE.md` and below. No new approach has been proposed and evaluated yet.
+- [ ] Scout for a new conference to present at: not done.
+
 ## Direction: Claude Code as co-scientist (author, 2026-12-25)
 
 Adds to the programme below. Midcurves only.
