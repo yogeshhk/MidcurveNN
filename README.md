@@ -65,6 +65,11 @@ If you are interested in working/contributing to this project voluntarily, do ha
 > variants of the same four base shapes were shuffled flatly across splits. They reflect interpolation,
 > not generalization. This is documented in each phase's `analysis_report.md`. The new tracks use pose
 > and leave-one-shape-out splits; even those rest on only four real shapes.
+>
+> **Correction on the published loss table:** the training losses of -17.6 and -8.3 printed in viXra:1904.0429, the CAD
+> 2021 extended abstract and the CAD & Applications 2022 paper are not valid. Binary cross-entropy cannot be negative
+> for target values between 0 and 1. The second value is also higher, so worse, than the first, although the caption
+> calls it an improvement. Please do not quote the table; see the measured results in `src/proposal/`.
 
 ## Publications/Talks
 - Vixra paper MidcurveNN: Encoder-Decoder Neural Network for Computing Midcurve of a Thin Polygon, viXra.org e-Print archive, viXra:1904.0429 http://vixra.org/abs/1904.0429 

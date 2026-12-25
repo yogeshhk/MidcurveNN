@@ -45,4 +45,9 @@ Do not start before every shape has a verdict.
 
 ## Bend rule (confirmed)
 At a sharp bend, the two arm midlines are joined by one straight piece, parallel to the profile edge that closes the
-bend and halfway between that edge and the inner side, instead of running on until they meet.
+bend and halfway between that edge and the inner side, instead of running on until they meet. It applies only where
+such a flat edge closes the outside of the bend; without one, the arms simply meet.
+
+- **23 Q, corrected later (author's drawing, `23_Q_author.png`):** the small triangle by the notch is removed; one straight line runs from the junction above the tail to the tip of the notch.
+- **32 step, corrected later (approved proposal):** one horizontal line from end to end; the turn up to the top wall is removed.
+- **17 M, corrected later (approved proposal):** bend rule applied at the bottom valley, as at the top corners; the tiny stub is removed.

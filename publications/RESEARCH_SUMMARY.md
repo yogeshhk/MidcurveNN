@@ -315,12 +315,13 @@ of limits.
 
 ## Open questions for the author
 
-1. `Q`, `step`, `Wedge` and `M`: deliberate, or correct them as was done for `S` and `Stanley1`?
-2. When does the bend rule apply? `Angle`, `Bend` and `W` have a short flat edge closing the bend and get a joining piece.
-   `L` and `V` have none, and their arms simply meet. Is "a closing edge exists" the rule?
-3. Should a midcurve always reach the end wall? The aerofoil and `ChairMan`'s head stop inside.
-4. Can a second engineer label a sample of the shapes?
-5. Should the published loss table get a short public correction note?
+1. Answered on 2026-12-25, after the table above was written: `Q`, `step` and `M` corrected, `Wedge` kept.
+2. Answered on 2026-12-25: a joining piece is added only where a flat edge closes the outside of the bend (`Angle`,
+   `Bend`, `W`, `M`); without one the arms simply meet (`L`, `V`).
+3. Answered on 2026-12-25: a midcurve reaches the boundary where the end is a flat wall; at rounded or pointed ends it
+   stops inside (the aerofoil, `ChairMan`'s head). `Wedge` is kept as a deliberate separate case.
+4. Answered on 2026-12-25: no second labeller. A paper states that the golden midcurves are one author's labels.
+5. Answered on 2026-12-25: yes; the note is in the repository README.
 
 ## Sources
 

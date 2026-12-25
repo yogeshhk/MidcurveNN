@@ -44,8 +44,10 @@ Adds to the programme below. Midcurves only.
 
 **Papers (Opus tasks)**
 - [x] Research summary for later papers: [`publications/RESEARCH_SUMMARY.md`](publications/RESEARCH_SUMMARY.md) (2026-12-25).
-- [ ] Author: answer the open questions at its end. First: are the golden midcurves of `Q`, `step`, `Wedge` and `M` as
-  intended, and when does the bend rule apply?
+- [x] Author answered its open questions (2026-12-25). (No second
+  labeller: a paper says the labels are one author's. Bend rule: only where a flat edge closes the bend. End rule: reach flat end walls, stop inside at rounded or
+  pointed ends. `Q`, `step` and `M` are corrected; `Wedge` is kept, although its ends turn to the bottom wall while `step` now runs to
+  its end wall.)
 - [ ] Before comparing methods on noise: `classical_voronoi` takes the shortest profile edge as the wall width. Test a
   local width instead, in a new variant beside the old.
 - [ ] A new paper on the proposed method, in a new folder beside the old; existing papers and the thesis are not

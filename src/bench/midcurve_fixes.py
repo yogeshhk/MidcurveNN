@@ -10,7 +10,7 @@ import math
 
 import numpy as np
 
-APPROVED = {"AerofoilSmall", "Angle","Bend", "ChairMan", "ProfileSentByBayazit", "S", "Stanley1", "Star"}
+APPROVED = {"AerofoilSmall", "Angle","Bend", "ChairMan", "M", "ProfileSentByBayazit", "Q", "S", "Stanley1", "Star", "step"}
 
 
 def cross(p, d, q, e):
@@ -85,6 +85,29 @@ def letter_s(loops, midcurve):
     return without(midcurve, tail, top) + [[junction, top]]
 
 
+def letter_m(loops, midcurve):
+    """Bend rule at the bottom valley: a flat piece joins the two slanted arms; the tiny stub goes."""
+    left, left_end = (255.53375395, 1063.9429775), (421.586841577904, 616.386062506649)
+    right, right_end = (594.7773501, 1060.463684), (420.767698693436, 614.285699)
+    kept = without(without(midcurve, left, left_end), right_end, right)
+    return kept + [join((left, left_end), (right, right_end),
+                        ((390.2520821, 614.285699), (453.7129365, 614.285699)), [(421.9825093, 701.8754473)])]
+
+
+def letter_q(loops, midcurve):
+    """From the author's own drawing: the small triangle by the notch goes, and one straight line runs from
+    the junction above the tail to the tip of the notch."""
+    junction, wall, apex = (447.90688845, 426.1765618625), (401.8948011, 458.3919748), (447.047709466667, 435.158462866667)
+    for a, b in ((junction, wall), (apex, (469.62416365, 423.5417069)), (apex, wall)):
+        midcurve = without(midcurve, a, b)
+    return midcurve + [[junction, (369.4842729, 469.3529921)]]
+
+
+def step(loops, midcurve):
+    """One horizontal line from end to end; the turn up to the top wall goes."""
+    return [[(120.0, 540.0), (580.0, 540.0)]]
+
+
 def stanley1(loops, midcurve):
     """Drop the spur that lies along the profile edge."""
     return without(midcurve, (163.202275, 754.2526626), (163.202275, 787.1276626))
@@ -119,7 +142,10 @@ FIXES = {
     "Bend": bend,
     "ChairMan": chair_man,
     "ProfileSentByBayazit": arrow,
+    "M": letter_m,
+    "Q": letter_q,
     "S": letter_s,
     "Stanley1": stanley1,
     "Star": star,
+    "step": step,
 }
