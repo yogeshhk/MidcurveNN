@@ -21,9 +21,9 @@ CPU. `equi_collapse` uses `--lr 0.002 --batch-size 64`.
 
 ## Label caveat (read first)
 
-About 10% of generated synthetic samples have a spurious collinear ground-truth node (generator bug, not fixed;
-`common/prepare_data.py`). The standard `iid` test set keeps those labels, so no model can exceed about 0.90 on it
-(EquiCollapse scores 0.904). The extended evaluation therefore reports `iid_published` and `iid_corrected` separately.
+In the generator used for these runs, about 10% of synthetic samples had a spurious collinear ground-truth node
+(fixed since, in `common/prepare_data.py`). The standard `iid` test set of these runs keeps those labels, so no model
+can exceed about 0.90 on it (EquiCollapse scores 0.904). The extended evaluation therefore reports `iid_published` and `iid_corrected` separately.
 The 4 real shapes are unaffected.
 
 ## Table 1: standard test sets (published labels), correct graph within 0.25w (`ok_025w`)

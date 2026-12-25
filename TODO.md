@@ -63,7 +63,7 @@ This section comes first; everything below it is older. Rule: few critical fixes
 approach open at a time. The correct answer is the clean CAD midcurve, not the medial axis.
 
 **Critical fixes**
-- [ ] `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed.
+- [x] `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed (2026-12-25; checked by sampling).
 - [ ] Rebuild the PDFs whose sources changed (leaked-number labels): the seminar presentation and cheat sheet, the
       two-pager (check it is still two pages) and the carousel, in `publications/Midcurve_LaTeX/`. Rebuilt
       2026-12-25, not yet seen; two-pager still two pages. The two-pager and carousel need the XeTeX engine, as
