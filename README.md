@@ -11,7 +11,11 @@ midcurves only.
 
 MidcurveNN is a project aimed at solving the challenging problem of finding the midcurve of a 2D closed shape using neural networks. The primary goal is to transform a closed polygon, represented by a set of points or connected lines, into another set of points or connected lines, allowing for the possibility of open or branched polygons in the output. To run the project, follow the provided instructions in the "Instructions to Run" section.
 
-![Midcurve](https://github.com/yogeshhk/MidcurveNN/blob/master/publications/Midcurve_LaTeX/images/midcurvenn_simpleencoderdecoder.jpg)
+![A horse-shaped closed profile with its branched midcurve](src/bench/review/13_Horse.png)
+
+*Image file: src/bench/review/13_Horse.png*
+
+A target, not a model prediction: the profile (thin solid) and its stored reference midcurve (thick dashed).
 
 
 - *Goal*: Given a 2D closed shape (closed polygon), find its midcurve (polyline, closed or open).
@@ -20,25 +24,35 @@ MidcurveNN is a project aimed at solving the challenging problem of finding the 
 
 If you are interested in working/contributing to this project voluntarily, do have a look at the [issues](https://github.com/yogeshhk/MidcurveNN/issues)
 
-> **Status (November 2026): work has resumed as three independent tracks, each with its own `run.py`.**
+> **Status (December 2026): three independent tracks, each with its own `run.py`; geometry comes first.**
 >
 > | Track | Folder | Status | Results |
 > |---|---|---|---|
+> | Geometry | `src/geometry_based/` | Set transformer: one criterion narrowly missed. EquiCollapse: first results, one seed | [RESULTS_graph.md](src/proposal/RESULTS_graph.md), [RESULTS_gdl.md](src/proposal/RESULTS_gdl.md) |
 > | Image | `src/image_based/` | New code, dataset and tests done; experiments partial | [RESULTS_image.md](src/proposal/RESULTS_image.md) |
-> | Graph | `src/geometry_based/` | New code and tests done; reduced-budget experiments, one criterion narrowly missed | [RESULTS_graph.md](src/proposal/RESULTS_graph.md) |
 > | Text/LLM | `src/text_based/` | Code and tests done; NOT RUN, no results | none |
 >
-> The live plan is [`src/proposal/06_EXECUTION_PLAN.md`](src/proposal/06_EXECUTION_PLAN.md). Numbers are
-> kept in the RESULTS files and are not repeated here. The earlier UNet figure of 0.998 used a leaky
-> 3-channel input (it included the distance transform, whose ridge is the midcurve) and is being
-> re-measured with the 1-channel outline input.
+> Next is a benchmark and research programme ([`TODO.md`](TODO.md)); the track plan is
+> [`src/proposal/06_EXECUTION_PLAN.md`](src/proposal/06_EXECUTION_PLAN.md). Numbers are
+> kept in the RESULTS files and are not repeated here. The earlier UNet figure used a 3-channel input that
+> included the distance transform, whose ridge is the midcurve; it has been re-measured with the 1-channel
+> outline input (see RESULTS_image.md), on a split that only interpolates over four shapes.
+>
+> **EquiCollapse** (`src/geometry_based/methods/equi_collapse/`) is a geometric deep learning model that predicts the
+> midcurve graph from the profile graph. Its stated limits:
+> - tested only on synthetic, hole-free, rectilinear tree shapes, where the classical rule already does well;
+>   curved, thick and holed shapes are untested;
+> - the runs used the shape generator from before its label fix, and have not been re-run;
+> - one seed, so there is no variance estimate;
+> - accuracy degrades quickly with noisy walls and is weakest on shapes larger than those in training;
+> - the real-shape test has only four shapes, so it carries almost no statistical weight.
 >
 > The August 2026 text below still applies to the legacy code. All three phases were implemented there. Everything still outstanding in Phase I (image) and Phase II
 > (text/LLM) has been written up as GitHub issues rather than left as stale TODOs — each states what
 > a complete fix has to include.
 >
-> **Phase III (geometry) is now offered as an MS/PhD research topic.** Its blocker was never a bug
-> list, it was architectural: the model learns *where* midcurve points belong but does not learn
+> **Phase III (geometry) is also offered as an MS/PhD research topic.** The blocker of the legacy Graph
+> Transformer was never a bug list, it was architectural: the model learns *where* midcurve points belong but does not learn
 > *how they connect* (adjacency cross-entropy ~1.15, indistinguishable from chance). The open
 > questions are set prediction without known output size or node correspondence, topology as a
 > first-class prediction target, long-range geometric reasoning across a polygon, and honest
@@ -47,7 +61,7 @@ If you are interested in working/contributing to this project voluntarily, do ha
 > Students and co-supervisors are welcome to open an issue.
 >
 > **Caveat on all legacy numbers:** every headline accuracy figure from the legacy code (including the
-> paper and blog figures such as MAE 0.78 and PSR 98%) was measured under train/test leakage -- augmented
+> paper and blog figures) was measured under train/test leakage -- augmented
 > variants of the same four base shapes were shuffled flatly across splits. They reflect interpolation,
 > not generalization. This is documented in each phase's `analysis_report.md`. The new tracks use pose
 > and leave-one-shape-out splits; even those rest on only four real shapes.
@@ -62,8 +76,9 @@ If you are interested in working/contributing to this project voluntarily, do ha
 - Kaggle [LLM-dataset](https://www.kaggle.com/datasets/yogeshkulkarni/midcurvellm) and its Ludwig fine-tuning [Notebook](https://www.kaggle.com/code/yogeshkulkarni/midcurvellm-finetune-ludwig). The [Image-dataset](https://www.kaggle.com/datasets/yogeshkulkarni/midcurvenn) and its [Simple Encode Decoder](https://www.kaggle.com/code/yogeshkulkarni/simple-encode-decoder-for-midcurvenn)
 - ICONIEA 2024 (IIT Kharagpur) extended abstract: "Midcurve Computation using Large Language Models", presented at International Conference on Intelligent and Innovative Endeavors in Applied Research, 2024
 - ICCCIT 2025: "Computing Midcurve with Multi-Layer and Convolutional Neural Networks", published in IEEE Xplore (`publications/MidcurveNN_ICCCIT2025.zip`)
-- Medium blog [Nemotron-Mini-4B for Midcurve](publications/MediumBlogs/nemotron3_midcurve_blog.md): describes the 3-approach Nemotron pipeline (HF SFTTrainer, Unsloth, few-shot), results (PSR=85.7%, topology=0.83), and deployment on consumer hardware
-- Journal paper (in preparation): "MidcurveNN: A Tri-Paradigm Neural Framework for Geometric Dimension Reduction", IEEEtran format covering all 3 phases (`publications/Midcurve_LaTeX/Main_Paper_MidcurveNN_Comprehensive.tex`)
+- Medium blog [Nemotron-Mini-4B for Midcurve](publications/MediumBlogs/nemotron3_midcurve_blog.md): describes the 3-approach Nemotron pipeline (HF SFTTrainer, Unsloth, few-shot) and deployment on consumer hardware. Its results are legacy figures measured under train/test leakage: do not quote them
+- Journal paper (draft, **do not submit**): "MidcurveNN: A Tri-Paradigm Neural Framework for Geometric Dimension Reduction", IEEEtran format covering all 3 phases (`publications/Midcurve_LaTeX/Main_Paper_MidcurveNN_Comprehensive.tex`). It still carries leaked legacy figures
+- Topological validation drafts, **do not submit**: `publications/Midsurface_LaTeX/Main_TopoVal_expanded_v1_2026.tex` and `publications/Midcurve_LaTeX/Main_Paper_TopoVal_upgraded.tex`
 - Research topic proposal (2026): "Learning the Medial Axis: Geometry-Native Neural Networks for Midcurve Extraction" — a two-page brief for prospective MS/PhD students ([PDF](publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.pdf)), with a matching 12-slide [LinkedIn carousel](publications/Midcurve_LaTeX/Main_Carousel_MidcurveNN_GeometryResearch.pdf)
 
 <!---
@@ -83,7 +98,7 @@ New per-track layout (each track is independent; only `src/data/raw/` is shared)
 
 ```
 src/
-├── config.py  benchmark.py  run_all_tests.py  environment.yml
+├── config.py  benchmark.py  run_all_tests.py  environment_genai.yml
 ├── data/raw/                   # .dat/.mid, plus .edges and splits.json (shared by all)
 ├── utils/                      # shared legacy data prep / plotting (do not run prepare_data.py: it deletes datasets)
 ├── proposal/                   # plans, 06_EXECUTION_PLAN.md (live), 08_REORG_PLAN.md, RESULTS_*.md
@@ -126,12 +141,23 @@ One other top-level folder sits alongside `src/`:
 
 ## Instructions to Run
 
-### New workflow (per-track `run.py`)
+### Get the code
 
-The working environment is the conda env `genai` (the `midcurvenn` env from `environment.yml` is not
-currently built; a buildable `environment.yml` is a planned item). Launch with `conda run`:
+A shallow clone is enough to run the code and is much smaller than the full history:
 
 ```bash
+git clone --depth 1 https://github.com/yogeshhk/MidcurveNN.git
+```
+
+### New workflow (per-track `run.py`)
+
+The working environment is the conda env `genai`. Its recipe is `src/environment_genai.yml`; it was derived from a
+working env and has not yet been tested by building it from scratch. Launch with `conda run`:
+
+```bash
+# Environment (once, from the repository root)
+conda env create -f src/environment_genai.yml
+
 # Image track
 cd src/image_based
 conda run -n genai python run.py prepare
@@ -158,12 +184,11 @@ Run one heavy training job at a time. See each track's `README.md` and `TODO.md`
 ### Legacy workflow
 
 Do not run `utils/prepare_data.py` casually: it deletes `images-combo/` and `unet-splits/`, and the
-legacy numbers it feeds are leaked.
+legacy numbers it feeds are leaked. The legacy scripts need packages (TensorFlow, drawsvg, the QLoRA stack) that are
+not in `environment_genai.yml`, and there is no maintained recipe for them.
 
 ```bash
 cd src
-conda env create -f environment.yml
-conda activate midcurvenn
 
 # Generate training data for all approaches
 # Outputs: image_based/data/image-pairs/, unet-splits/, images-combo/, text_based/data/sequences.json
@@ -252,7 +277,7 @@ Graph Summarization/Dimension-Reduction/Compression: Reducing a large graph to a
 		- Prepapre instruct-based fine-tuning [dataset](https://www.kaggle.com/datasets/yogeshkulkarni/midcurvellm) which can be used using [Ludwig](https://www.kaggle.com/code/yogeshkulkarni/midcurvellm-finetune-ludwig) or classical Hugging Face way of fine-tuning
 
 - **Phase I** is fully implemented with 7 encoder-decoder variants. Four are the primary focus: Simple AE, Dense AE, CNN AE (CoordConv, stride-2 skip connections), and Denoising AE (2-stage training). UNet (2-stage, CoordConv, weighted BCE) is the strongest but an extended variant.
-- **Phase II** is **implemented** (`text_based/`): QLoRA fine-tuning of Qwen2.5-7B was reported at MAE=0.78, PSR=98%, Hausdorff=2.1, and Nemotron-Mini-4B 2-shot at PSR=85.7%, topology accuracy=0.83. These legacy figures were measured under train/test leakage and the "best performer" claim is withdrawn until the new text track is run (status: NOT RUN). BRep JSON with explicit `Lines`/`Segments` topology addresses the branching serialization problem.
+- **Phase II** is **implemented** (`text_based/`): QLoRA fine-tuning of Qwen2.5-7B and 2-shot prompting of Nemotron-Mini-4B were tried. Their legacy figures were measured under train/test leakage, so they are not quoted here, and the "best performer" claim is withdrawn until the new text track is run (status: NOT RUN). BRep JSON with explicit `Lines`/`Segments` topology addresses the branching serialization problem.
 - **Phase III** is implemented as a **non-auto-regressive Graph Transformer** trained from scratch (`geometry_based/methods/graph_transformer/`), and a second variant **fine-tunes a pretrained Graphormer** HuggingFace model (`geometry_based/methods/finetuned_graph_transformer/`). Comprehensive evaluation is ongoing (preliminary status).
 
 [Paper: "Talk like a graph: encoding graphs for large language models"](https://arxiv.org/pdf/2310.04560.pdf) surveys graph-to-text representations. We leverage a geometry representation similar to 3D B-rep (Boundary representation), in 2D:

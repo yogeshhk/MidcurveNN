@@ -26,8 +26,11 @@ Adds to the programme below. Midcurves only.
 - [ ] Claude proposes further geometry approaches for the author to evaluate.
 
 **Papers (Opus tasks)**
-- [ ] Research summary for later papers, in `publications/`: from the author's own papers and LaTeX sources (not the
-  full thesis), what was done, what worked, what did not, and the gaps.
+- [x] Research summary for later papers: [`publications/RESEARCH_SUMMARY.md`](publications/RESEARCH_SUMMARY.md) (2026-12-25).
+- [ ] Author: answer the open questions at its end. First: are the golden midcurves of `Q`, `step`, `Wedge` and `M` as
+  intended, and when does the bend rule apply?
+- [ ] Before comparing methods on noise: `classical_voronoi` takes the shortest profile edge as the wall width. Test a
+  local width instead, in a new variant beside the old.
 - [ ] A new paper on the proposed method, in a new folder beside the old; existing papers and the thesis are not
   edited.
 
@@ -42,14 +45,9 @@ This section comes first; everything below it is older. Rule: few critical fixes
 approach open at a time. The correct answer is the clean CAD midcurve, not the medial axis.
 
 **Critical fixes**
-- [ ] README: replace the first picture (it shows a failed old prediction), update the status block, add EquiCollapse with its
-      limits, remove the legacy recipe, name `src/environment_genai.yml` and the shallow clone.
-- [ ] CONTRIBUTING: remove both `prepare_data.py` steps (it deletes data); correct the environment and test paths.
-- [ ] `RESULTS_graph.md`: "never trained on" becomes "files not used in training; the generator makes the same shapes".
-      `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed.
-- [ ] README, slides, two-pager and carousel: remove or label the leaked Qwen and Nemotron numbers.
-- [ ] Mark the Comprehensive draft and both newer TopoVal drafts "do not submit".
-- [ ] `run_all_tests.py`: return an error when a suite fails; mark the known old failures.
+- [ ] `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed.
+- [ ] Rebuild the PDFs whose sources changed (leaked-number labels): the seminar presentation and cheat sheet, the
+      two-pager (check it is still two pages) and the carousel, in `publications/Midcurve_LaTeX/`.
 - [ ] Build `environment_genai.yml` once from scratch and record the result.
 - [ ] Check that the publisher PDFs under `publications/Midsurface_PhDThesis/` may be shared; if not, link the DOI.
 
@@ -121,9 +119,9 @@ generalization. This is documented consistently across all three `analysis_repor
 
 | Phase | Folder | Status | Known issues / next steps |
 |---|---|---|---|
-| Phase I: Image-based | `src/image_based/` | Implemented, 7 encoder-decoder variants; all cataloged bugs fixed 2026-08-02 except the augmentation-leakage/dataset-regeneration pair (Bugs 7, 11). 48/48 tests passing. **Bugs 7/11 filed as issue 7, 2026-08-13** -- blocked on a missing `drawsvg` dependency, 4,344 git-tracked data files, and the retraining that would have to accompany regeneration. | See [`src/image_based/analysis_report.md`](src/image_based/analysis_report.md) |
-| Phase II: Text/LLM-based | `src/text_based/` | Implemented with caveats: 6 code-level bugs fixed 2026-08-02 (B1, B3, B5, B6, B8, B9), 44/45 tests passing. Reported metrics (QLoRA Qwen2.5-7B: MAE=0.78, PSR=98%) still reflect train/test leakage; fix decided (leave-one-shape-out), **filed as issues 1-6, 2026-08-13**, not executed. Nemotron-Mini-4B few-shot also working. | See [`src/text_based/analysis_report.md`](src/text_based/analysis_report.md) |
-| Phase III: Geometry-based (comes first since 2026-12-25, see the top sections) | `src/geometry_based/` | Implemented (from-scratch Graph Transformer + fine-tuned Graphormer variant). Node positions roughly learned; **topology not learned at all** (adjacency BCE ~1.15, i.e. chance). Hibernated 2026-08-02; **promoted 2026-08-13 to a written MS/PhD research topic** rather than a bug-fixing effort. | Proposal: [`publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex`](publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex); technical detail: [`src/geometry_based/analysis_report.md`](src/geometry_based/analysis_report.md) |
+| Phase I: Image-based | `src/image_based/` | Implemented, 7 encoder-decoder variants; all cataloged bugs fixed 2026-08-02 except the augmentation-leakage/dataset-regeneration pair (Bugs 7, 11). 48/48 tests passing. **Bugs 7/11 filed as issue 7, 2026-08-13** -- blocked on a missing `drawsvg` dependency, 4,344 git-tracked data files, and the retraining that would have to accompany regeneration. | See [`src/image_based/docs/analysis_report.md`](src/image_based/docs/analysis_report.md) |
+| Phase II: Text/LLM-based | `src/text_based/` | Implemented with caveats: 6 code-level bugs fixed 2026-08-02 (B1, B3, B5, B6, B8, B9), 44/45 tests passing. Reported metrics (QLoRA Qwen2.5-7B: MAE=0.78, PSR=98%) still reflect train/test leakage; fix decided (leave-one-shape-out), **filed as issues 1-6, 2026-08-13**, not executed. Nemotron-Mini-4B few-shot also working. | See [`src/text_based/docs/analysis_report.md`](src/text_based/docs/analysis_report.md) |
+| Phase III: Geometry-based (comes first since 2026-12-25, see the top sections) | `src/geometry_based/` | Implemented (from-scratch Graph Transformer + fine-tuned Graphormer variant). Node positions roughly learned; **topology not learned at all** (adjacency BCE ~1.15, i.e. chance). Hibernated 2026-08-02; **promoted 2026-08-13 to a written MS/PhD research topic** rather than a bug-fixing effort. | Proposal: [`publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex`](publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex); technical detail: [`src/geometry_based/docs/analysis_report.md`](src/geometry_based/docs/analysis_report.md) |
 
 ## Open problems (from root README's "Pending" section)
 

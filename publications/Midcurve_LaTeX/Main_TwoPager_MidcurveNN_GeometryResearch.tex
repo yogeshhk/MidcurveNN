@@ -92,9 +92,9 @@ unsolved problem, and everything an engineer needs (exact coordinates,
 connectivity, branch points) was discarded at the input stage.
 
 \textbf{Phase II --- text.} Serialize the profile as boundary-representation
-JSON and fine-tune a code LLM to emit the midcurve as JSON. This is the best
-current performer and, unlike Phase I, emits exact coordinates and explicit
-topology. Its limits are equally clear: it learns a serialization convention
+JSON and fine-tune a code LLM to emit the midcurve as JSON. Its earlier lead
+was leaked and is unverified; unlike Phase I, it emits exact coordinates and
+explicit topology. Its limits are equally clear: it learns a serialization convention
 rather than a geometric operation, offers no invariance guarantees under
 rotation or scaling, and needs a 7B-parameter model for a problem whose
 intrinsic dimension is tiny.

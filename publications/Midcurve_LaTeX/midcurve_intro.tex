@@ -538,7 +538,7 @@ Problems of Geometric sequences
 \begin{frame}[fragile]\frametitle{Phase II: Results}
 
   \begin{itemize}
-    \item \textbf{Qwen2.5-7B (QLoRA fine-tuning)}: \alert{current best performer}:
+    \item \textbf{Qwen2.5-7B (QLoRA fine-tuning)}: legacy run, \alert{leaked, not re-measured}:
       \begin{itemize}
         \item MAE = 0.78, RMSE = 1.24, Hausdorff distance = 2.1
         \item \textbf{PSR (Profile Shape Reconstruction) = 98\%} on 100-sample test set
@@ -551,6 +551,8 @@ Problems of Geometric sequences
     \item \textbf{Key advantage}: output is exact \textit{point coordinates}: no pixel clean-up
     \item \textbf{Limitation}: branched shapes (T, Plus) require well-formed multi-Segment JSON output
   \end{itemize}
+
+  {\footnotesize \textbf{Legacy, leaked, not re-measured.} All figures above had train/test leakage. Do not quote.}
 
 \end{frame}
 
@@ -612,11 +614,13 @@ Medium       & Bitmap (raster)     & BRep JSON text      & Graph $(x,y)$      \\
 Exact coords & No (pixels)         & Yes                 & Yes                \\
 Branches     & No                  & Yes (Segments)      & Yes (native)       \\
 Best model   & CNN encoder-decoder & Qwen2.5-7B QLoRA    & Graph Transformer  \\
-Key metric   & Visual quality      & PSR = 98\%          & Ongoing eval.      \\
-Status       & Fully impl.         & \alert{Best performer}    & Implemented        \\
+Key metric   & Visual quality      & PSR = 98\%$^{*}$    & Ongoing eval.      \\
+Status       & Fully impl.         & Implemented         & Implemented        \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+{\footnotesize $^{*}$Legacy, leaked, not re-measured. ``Best model'' means best of the earlier runs, not a verified ranking.}
 
 \end{frame}
 
@@ -626,7 +630,7 @@ Status       & Fully impl.         & \alert{Best performer}    & Implemented    
   \begin{itemize}
     \item Midcurve is a \textbf{geometric dimension-reduction} problem: 2D profile $\rightarrow$ 1D skeleton (graph $\rightarrow$ smaller graph)
     \item \textbf{Phase I} (image-based): encoder-decoder on raster images --- feasible; CNN encoder-decoder is the best primary variant; rasterization trade-off limits precision
-    \item \textbf{Phase II} (LLM / text-based): BRep JSON + LLM fine-tuning: \alert{current best performer}: PSR = 98\%, exact coordinates, branching via Segments
+    \item \textbf{Phase II} (LLM / text-based): BRep JSON + LLM fine-tuning: exact coordinates, branching via Segments; legacy PSR = 98\% was \alert{leaked, not re-measured}
     \item \textbf{Phase III} (geometry-based): Graph Transformer on polygon graphs: the ideal formulation; no approximation, native branch handling; evaluation ongoing
     \item \textbf{Next frontier}: generalise to arbitrary 2D thin polygons; extend the graph-to-graph paradigm toward 3D midsurface computation
   \end{itemize}
