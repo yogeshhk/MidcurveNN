@@ -19,8 +19,6 @@ In order. Each is ticked only when the author has seen it.
 - [ ] Paper on the new approach: not started. The research notes are local only.
 - [ ] New `.tex` files for the slide deck: not done.
 - [ ] Co-scientist way of working: stated in `CLAUDE.md` and below. No new approach has been proposed and evaluated yet.
-- [ ] Scout for a new conference to present at: done 2026-12-25, not yet seen:
-  the list is local only, in `private/`.
 
 ## Direction: Claude Code as co-scientist (author, 2026-12-25)
 
@@ -45,12 +43,6 @@ This section comes first; everything below it is older. Rule: few critical fixes
 approach open at a time. The correct answer is the clean CAD midcurve, not the medial axis.
 
 **Critical fixes**
-- [ ] Rebuild the PDFs whose sources changed (leaked-number labels): the seminar presentation and cheat sheet, the
-      two-pager (check it is still two pages) and the carousel, in `publications/Midcurve_LaTeX/`. Rebuilt
-      2026-12-25, not yet seen; two-pager still two pages. The two-pager and carousel need the XeTeX engine, as
-      their headers say. Overflowing tables and the clipped Nemotron slide fixed the same day.
-- [ ] Build `environment_genai.yml` once from scratch and record the result. Done 2026-12-25, not yet seen: the
-      conda recipe did not finish solving on conda 23.1; the packages now come from pip and the build works.
 
 **Survey first (2D midcurves only)**
 - [ ] Reading table: every paper opened and read; input, output, branches, holes, arcs, data, metric, code, limits.
