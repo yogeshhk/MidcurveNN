@@ -6,6 +6,8 @@ translation taken relative to the shape's own size. Profile and midcurve get the
 Reads src/data/golden/shapes/ and writes src/data/variants/ (generated, git-ignored):
   variants.jsonl  one row per variant: shape, group, split, transform, profile loops, midcurve points, edges
   splits.json     which groups are train, val and test
+  geometry.jsonl  the same variants as points and lines; every profile loop is closed
+  text.jsonl      the same variants in the B-rep layout of the text track
   image/<split>/<id>_profile.png, <id>_midcurve.png   paired pictures (each fitted to the frame, so only
                   mirroring and rotation change them)
 
@@ -18,8 +20,9 @@ import argparse
 import json
 import math
 import random
+from pathlib import Path
 
-from make_golden import GOLDEN, read_shape, write_images
+from make_golden import GOLDEN, closed_profile, read_shape, write_images
 
 OUT = GOLDEN.parent / "variants"
 SEED = 2026
@@ -62,7 +65,9 @@ def apply(lines, aug):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--per-shape", type=int, default=50, help="rows per shape, the original included")
-    per_shape = parser.parse_args().per_shape
+    parser.add_argument("--out", type=Path, default=OUT, help="output folder (keep it git-ignored)")
+    args = parser.parse_args()
+    per_shape, out_dir = args.per_shape, args.out
 
     names = sorted((p.stem for p in (GOLDEN / "shapes").glob("*.dat")), key=str.lower)
     shapes = {name: read_shape(name) for name in names}
@@ -70,10 +75,12 @@ def main():
     splits = split_groups(groups)
     role = {group: split for split, members in splits.items() for group in members}
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     rng = random.Random(SEED)
     counts = {"train": 0, "val": 0, "test": 0}
-    with open(OUT / "variants.jsonl", "w", encoding="ascii") as out:
+    with open(out_dir / "variants.jsonl", "w", encoding="ascii") as out, \
+            open(out_dir / "geometry.jsonl", "w", encoding="ascii") as geo, \
+            open(out_dir / "text.jsonl", "w", encoding="ascii") as txt:
         for name, (loops, points, edges) in shapes.items():
             for k in range(per_shape):
                 if k == 0:
@@ -82,13 +89,23 @@ def main():
                     profile, midcurve, aug = transform(loops, points, rng)
                 split = role[groups[name]]
                 counts[split] += 1
-                folder = OUT / "image" / split
+                folder = out_dir / "image" / split
                 folder.mkdir(parents=True, exist_ok=True)
                 write_images("%s_%03d" % (name, k), profile, midcurve, edges, folder)
                 out.write(json.dumps({"id": "%s_%03d" % (name, k), "shape": name, "group": groups[name],
                                       "split": split, "aug": aug, "profile_loops": profile,
                                       "midcurve": midcurve, "edges": [list(e) for e in edges]}) + "\n")
-    (OUT / "splits.json").write_text(json.dumps(splits, indent=1), encoding="ascii")
+                head = {"id": "%s_%03d" % (name, k), "shape": name, "split": split}
+                points2, lines, segments = closed_profile(profile)  # every loop: last point joined to the first
+                points2 = [list(p) for p in points2]
+                mid_lines = [list(e) for e in edges]
+                geo.write(json.dumps(dict(head, profile={"points": points2, "lines": lines},
+                                          midcurve={"points": midcurve, "lines": mid_lines})) + "\n")
+                txt.write(json.dumps(dict(
+                    head, Profile_brep={"Points": points2, "Lines": lines, "Segments": segments},
+                    Midcurve_brep={"Points": midcurve, "Lines": mid_lines,
+                                   "Segments": [[i] for i in range(len(edges))]})) + "\n")
+    (out_dir / "splits.json").write_text(json.dumps(splits, indent=1), encoding="ascii")
     print("shapes: %d, groups: %d, rows: %d %s" % (len(shapes), len(set(groups.values())),
                                                   sum(counts.values()), counts))
 

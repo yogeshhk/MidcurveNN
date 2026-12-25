@@ -66,7 +66,7 @@ Track I (agent A):
 - [x] I1.4 Ablations on unet: `abl_in3`, `abl_bce` (plain BCE), `abl_noaug`.
 - [ ] I1.5 Leave-one-shape-out for unet and cnn_ae (4 folds each, 1-channel). Expect Plus worst.
 - [ ] I1.6 TTA eval for the best model. Rewrite `RESULTS_image.md` (one table: test F1, Chamfer, Hausdorff, topology, schedule, seconds/epoch measured on an unshared GPU).
-- [ ] I1.7 Run the image tests (new + legacy) and record counts.
+- [x] I1.7 Run the image tests (new + legacy) and record counts. 2026-12-25: 40 passed, 9 skipped (no TensorFlow in `genai`).
 
 Track G (agent B):
 - [x] G1.1 (done: P3 FAIL, k_exact 0.905) `set_transformer` iid, 20000 samples, 100 epochs, tag `e100`. Check P3.

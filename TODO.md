@@ -88,7 +88,7 @@ places as they finish.
 | Track | Status | Results |
 |---|---|---|
 | Image | Code, dataset, tests done; experiments partial. Next: confirm test vs val block, 1-channel default, full-schedule runs, ablations, leave-one-shape-out | [RESULTS_image.md](src/proposal/RESULTS_image.md) |
-| Graph | Code and tests done; reduced-budget runs, P3 narrowly missed. Next: longer training, seeds, `ood_size`, 3-shape negative control | [RESULTS_graph.md](src/proposal/RESULTS_graph.md) |
+| Graph | Runs being repeated on the fixed generator; the 500-shape runs are done with three seeds. Next session: resume `rerun_queue.py` (steps at the top of `src/geometry_based/TODO.md`) | [RESULTS_graph.md](src/proposal/RESULTS_graph.md), [RESULTS_gdl.md](src/proposal/RESULTS_gdl.md) |
 | Text | Built, NOT RUN. Next: LM Studio timing probe (Session 3) | none |
 
 2026-11-03: the three approach folders were reorganised into one template (`common/`, `methods/<method>/`,

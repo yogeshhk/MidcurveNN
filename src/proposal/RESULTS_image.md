@@ -1,13 +1,17 @@
 ## Image track: implementation and results (2026-11-02, leave-one-shape-out NOT finished)
 
 Status: code, dataset, tests and all pose-split experiments are done. The leave-one-shape-out (loso)
-runs, the TTA eval and the final test counts were NOT completed (session closed). Numbers below come from
+runs and the TTA eval were NOT completed (session closed). Numbers below come from
 `src/image_based/common/collect_results.py` reading every `runs/*/metrics.json` on 2026-11-02. Re-generate with:
 
 ```
 cd src/image_based
 conda run -n genai python common/collect_results.py
 ```
+
+Checked 2026-12-25: the script run again over the committed `metrics.json` files gives the same numbers as the tables
+below. No image checkpoint (`*.pt`) is on disk any more, so the TTA eval needs a retrained model and the partial
+`unet loso-I h1` run cannot be resumed. Nothing was trained on that date.
 
 Layout note (2026-11-03): the folders were reorganised. Run folders moved from `runs/<model>__<split>__<tag>/` to
 `methods/<method>/enhanced/runs/<split>__<tag>/` (`methods/skeleton/runs/` for the baseline); the run names in the tables below are
@@ -64,7 +68,7 @@ Per-shape test F1 / topology ok for the 1-channel headline runs:
 ## Caveats (honest)
 
 - Only 4 shapes. The `pose` split tests new poses of the SAME shapes: this is interpolation, not shape generalisation.
-- NOT measured: leave-one-shape-out for unet and cnn_ae (the only generalisation test; a `unet loso-I h1` run was at epoch 8 of 30 when the session closed), TTA, and the final test counts for the new and legacy image suites.
+- NOT measured: leave-one-shape-out for unet and cnn_ae (the only generalisation test; a `unet loso-I h1` run was at epoch 8 of 30 when the session closed) and TTA.
 - Single seed everywhere; differences of 0.001 F1 are noise.
 - The first `h1` runs in this table were run one at a time on the 2 GB GPU; do not read seconds/epoch as a model cost comparison across different batch/GPU states.
 
@@ -75,6 +79,7 @@ Per-shape test F1 / topology ok for the 1-channel headline runs:
   No leave-one-shape-out result exists; the image track has no shape-generalisation number.
 
 - Run the loso folds (`run.py train --model unet --split loso:Plus --tag h1 --skip-done`, same for I, L, T and for cnn_ae), then re-run `collect_results.py`.
-- Image tests: `cd src/image_based; conda run -n genai python -m pytest -q` (49 passed on 2026-11-03: 25 new + 24 legacy cross-method).
+- Image tests: `cd src/image_based; conda run -n genai python -m pytest -q` (49 passed on 2026-11-03: 25 new + 24 legacy cross-method; 40 passed and 9 skipped on 2026-12-25, the skips being legacy
+  model tests that need TensorFlow, which is not installed in `genai` now).
 - The legacy-folder move was done differently: no `_legacy/`; the old code sits at the top of each `methods/<method>/` (2026-11-03).
 - More shape families before any generalisation claim (Session 2 in `06_EXECUTION_PLAN.md`).

@@ -1,6 +1,14 @@
 ## Graph track results (geometry_based), 2026-11-01, updated 2026-11-02
 
-UPDATE 2026-11-02 (read this first): a larger run finished: `set_transformer__iid__e100` (20000 training
+UPDATE 2026-12-25 (read this first): every set transformer number below was measured on the generator before its label fix of
+2026-11-03 (about 10% of the synthetic samples had a spurious collinear node), so the P3 shortfall below is partly a label
+effect. On the fixed generator the classical rule scores ok_025w 0.862 on iid (it was 0.813), 0.841 on degree-4-only shapes
+(it was 0.751) and 0.795 on `ood_size`. The set transformer, with rotation augmentation and 80 epochs, scores 0.222, 0.247
+and 0.107 with 500 training shapes (seeds 0 to 2) and 0.585 with 2000 (seed 0). It has not been trained at 8000 or 20000 shapes
+on the fixed generator, so P3 and P5 are not re-tested at full budget. Resume steps: `src/geometry_based/TODO.md`;
+side-by-side tables: `RESULTS_gdl.md`. Tests on 2026-12-25: 47 passed.
+
+UPDATE 2026-11-02: a larger run finished: `set_transformer__iid__e100` (20000 training
 samples, 100 epochs, CPU 2 threads, about 33 s/epoch). On the 1000-sample synthetic test: k_exact 0.905,
 deg-seq 0.904, Hausdorff <= 0.25w rate 0.981, ok_025w 0.893, edge F1 0.934 (mean), every predicted graph
 connected and a tree. P3 still FAILS, on `k_exact` only (0.905 against the 0.95 bar; deg-seq and the Hausdorff rate now
@@ -11,7 +19,7 @@ Deg-4 subset (n=65): k_exact 0.846, Hausdorff rate 1.0.
 
 NOT finished at close: `ood_deg4` at 100 epochs (was at epoch 57 of 100; P5 evidence is still the weak 30-epoch
 run), seeds 1 and 2, `ood_size`, and the four `loso_real` negative-control folds (implemented and smoke-tested,
-not run). Resume with `--resume`; commands in `src/geometry_based/README.md`. Test counts for this session were
+not run). Those runs cannot be resumed (no checkpoint on disk); use `rerun_queue.py`. Test counts for this session were
 not recorded (only the 2 new tests were run and passed). The sections below are the 2026-11-01 text and
 remain accurate except where this paragraph supersedes them.
 

@@ -1,11 +1,60 @@
 # RESULTS_gdl.md: EquiCollapse (geometric deep learning for the graph-based midcurve)
 
-Status: written 2026-11-03 from `metrics.json` files and `methods/equi_collapse/runs/extended_metrics.json`.
+Status: updated 2026-12-25 with the first runs on the fixed generator (next section). The rest was written 2026-11-03.
 
-**All runs here used the generator BEFORE the 2026-11-03 fix** (spurious collinear nodes in about 10% of samples), with
-`--clean-labels` on train and val labels. The generator is fixed now; these results were deliberately not re-run (user
-decision) and are labelled as pre-fix. Seeds 1 and 2 were started and stopped before finishing, so there is one seed only.
-Runs on the fixed generator (seeds, `ood_deg4`, `ood_size`, `loso_real`) are still to do.
+## Runs on the fixed generator (2026-12-25, incomplete)
+
+Source: `metrics.json` of the `*__fix*` runs and `methods/equi_collapse/runs/extended_metrics_fixed.json`. 80 epochs, CPU,
+1000 validation and 1000 test shapes, no `--clean-labels` (checked: no collinear label node in 1000 shapes of each data seed
+used). The seed changes the training and validation data and the initial weights; the test set is fixed. The control is the
+set transformer with `--rot-aug`. Stopped on the author's decision; what is left is in `src/geometry_based/TODO.md`.
+
+Correct graph within 0.25w (`ok_025w`) on the iid test set, and all criteria of P3:
+
+| Model | Training shapes | Seed 0 | Seed 1 | Seed 2 | Mean +/- sample std | P3 |
+|---|---|---|---|---|---|---|
+| EquiCollapse | 500 | 0.999 | 0.997 | 0.995 | 0.997 +/- 0.002 | pass, all three seeds |
+| Set transformer control | 500 | 0.222 | 0.247 | 0.107 | 0.192 +/- 0.075 | fail |
+| Set transformer control | 2000 | 0.585 | not run | not run | one seed | fail |
+| Classical rule | none | 0.862 | | | | fail (`k_exact` 0.866, deg-seq 0.862) |
+
+Mean Hausdorff over wall width at 500 shapes, averaged over the seeds: EquiCollapse 0.018, control 1.43; classical rule 0.067.
+Classical rule on the other test sets: `ood_deg4` 0.869 (test_in) and 0.841 (test), `ood_size` 0.795.
+
+Extended tests (`ok_025w`; three seeds are listed as seed 0 / 1 / 2):
+
+| Test | Classical | Control, 500 | Control, 2000 (seed 0) | EquiCollapse, 500 |
+|---|---|---|---|---|
+| rot 5 deg | 0.880 | 0.237 / 0.290 / 0.103 | 0.620 | 1.000 / 0.997 / 0.997 |
+| rot 15 deg | 0.880 | 0.213 / 0.273 / 0.050 | 0.647 | 1.000 / 0.997 / 0.997 |
+| rot 30 deg | 0.880 | 0.273 / 0.260 / 0.003 | 0.603 | 1.000 / 0.997 / 0.997 |
+| rot 45 deg | 0.880 | 0.220 / 0.207 / 0.060 | 0.633 | 1.000 / 0.997 / 0.997 |
+| noise 0.01w | 0.293 | 0 / 0 / 0 | 0.000 | 0.400 / 0.260 / 0.317 |
+| noise 0.02w | 0.200 | 0 / 0 / 0 | 0.000 | 0.373 / 0.160 / 0.247 |
+| noise 0.05w | 0.073 | 0 / 0 / 0 | 0.000 | 0.220 / 0.033 / 0.160 |
+| noise 0.1w | 0.003 | 0 / 0 / 0 | 0.000 | 0.073 / 0.000 / 0.060 |
+| real4 (n=4) | 1.000 | 0.250 / 0.250 / 0.000 | 0.750 | 1.000 / 1.000 / 1.000 |
+| real4 rotated 37 deg (n=4) | 1.000 | 0.500 / 0.250 / 0.000 | 0.500 | 1.000 / 1.000 / 1.000 |
+| deg-4-only shapes | 0.841 | 0.026 / 0.006 / 0.000 | 0.625 | 1.000 / 1.000 / 1.000 |
+
+What this adds:
+
+- The ceiling near 0.90 on the iid test set came from the labels: on clean labels EquiCollapse reaches 0.995 to 0.999 with 500
+  shapes, on three seeds.
+- **Noise is not a clear win at this size.** At 500 shapes EquiCollapse varies a lot between seeds and seed 1 is below the
+  classical rule at 0.01w, 0.02w and 0.05w. The larger advantage in Table 3 is one seed at 8000 shapes, before the fix.
+- The control is compared here at small training sizes only, where it is known to be weak (Table 2). Its 8000-shape runs on the
+  fixed generator are not done, so this is not its best result.
+- The degree-4 row uses models that saw degree-4 shapes in training. `ood_deg4`, `ood_size` and `loso_real` are not trained yet
+  on the fixed generator.
+
+## Runs before the generator fix (2026-11-03)
+
+Everything from here on describes the older runs, from their `metrics.json` files and
+`methods/equi_collapse/runs/extended_metrics.json`.
+
+**All runs in these sections used the generator BEFORE the 2026-11-03 fix** (spurious collinear nodes in about 10% of samples), with
+`--clean-labels` on train and val labels. There is one seed only.
 Method background: `07_GDL_RESEARCH_REPORT.md`. Code: `src/geometry_based/methods/equi_collapse/`.
 
 ## What was compared
@@ -84,5 +133,5 @@ no model was trained on noisy shapes.
 
 ## Seeds
 
-Not run. The queue was stopped (about epoch 16 of 80 on the first seed-1 job) when the generator was fixed, so that
-seeds would not be trained on mixed data. There is no variance estimate: every number above is seed 0.
+Every number in the sections on the older runs is seed 0. Three seeds exist only for the 500-shape runs on the fixed generator
+(first section).

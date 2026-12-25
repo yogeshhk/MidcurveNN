@@ -64,8 +64,9 @@ run one at a time and use `--threads 2` while an image job owns the machine.
 ## Results
 
 See `../proposal/RESULTS_graph.md` (set transformer, classical) and `../proposal/RESULTS_gdl.md` (EquiCollapse and its
-rotation-augmented control). Neither is final: the label-generator bug (about 10% of synthetic samples carry a spurious
-collinear node) is still open; new runs use `--clean-labels`.
+rotation-augmented control). Neither is final: the label-generator bug (about 10% of synthetic samples carried a spurious
+collinear node) was fixed on 2026-11-03, and the runs are being repeated on the fixed generator (tags `fix_*`) with
+`rerun_queue.py`. The remaining runs and the resume commands are in `TODO.md`.
 
 ## Tests
 

@@ -1,12 +1,40 @@
-# TODO (geometry_based), updated 2026-11-02 by agent B
+# TODO (geometry_based), updated 2026-12-25
 
-Source of truth: `src/proposal/06_EXECUTION_PLAN.md` (Session 1, Track G). Results: `src/proposal/RESULTS_graph.md`.
+Source of truth: `src/proposal/06_EXECUTION_PLAN.md` (Session 1, Track G). Results: `src/proposal/RESULTS_graph.md`
+(set transformer), `src/proposal/RESULTS_gdl.md` (EquiCollapse, with the runs on the fixed generator first).
+
+## Resume here: runs on the fixed generator (stopped 2026-12-25, author: next session)
+
+`rerun_queue.py` holds the order (cheapest first), skips finished runs and continues an interrupted one from `last.pt`.
+CPU only, one job at a time. The old `e100`, `n<N>_e80` and `clrot_*` runs cannot be resumed: no checkpoint is on disk and
+the generator has changed since.
+
+From `src/geometry_based`, in PowerShell (Git Bash does not find conda here):
+
+```
+conda run --no-capture-output -n genai python rerun_queue.py --list
+conda run --no-capture-output -n genai python rerun_queue.py --max-minutes 105 --threads 4
+conda run --no-capture-output -n genai python methods/equi_collapse/evaluate_extended.py
+```
+
+No new run starts after `--max-minutes`; the one in progress still finishes. Repeat the second command until the list is all DONE.
+
+- [x] Classical baseline, tag `fix`: iid, ood_deg4, ood_size
+- [x] iid, 500 shapes, seeds 0 to 2, both models
+- [ ] iid, 2000 shapes: control seed 0 done; control seeds 1 (stopped early) and 2, and EquiCollapse seeds 0 to 2 remain
+- [ ] ood_deg4 and ood_size, 2000 shapes, seed 0, both models
+- [ ] loso_real negative control, 500 shapes, four folds, both models
+- [ ] iid, 8000 shapes: control seeds 0 to 2, EquiCollapse seed 0
+- [ ] Seeds 1 and 2 of ood_deg4 and ood_size at 2000 shapes; EquiCollapse iid 8000 seeds 1 and 2; then the 8000-shape ood runs
+- [ ] Then run `evaluate_extended.py` again, refresh `RESULTS_gdl.md` and `RESULTS_graph.md`, and put the new numbers in
+  `publications/Midcurve_LaTeX/midcurve_gdl_results.tex` (it still shows the runs made before the generator fix)
+- Not in the queue: the set transformer at 20000 shapes and 100 epochs on the fixed generator (G1.2 to G1.4 at the full budget).
 
 ## Done
 - [x] 2026-11-03 layout reorganised (P4.1): `common/`, `methods/<method>/`, `docs/`, `tests/`; run folders now `methods/<method>/runs/<split>__<tag>/`; tests equal to baseline. `graph_transformer` is a frozen negative result; `finetuned_graph_transformer` and `gnn_encoder_decoder` are retired, kept in place under `methods/`.
 - [x] `--resume` (checkpoint `last.pt` every epoch), `--holdout`, split `loso_real` (3-shape negative control); `--seed` redraws train/val data, test set fixed.
 
-## Session 1 Track G (running as one sequential queue, CPU, 2 threads)
+## Session 1 Track G (now covered by the queue above, at smaller budgets)
 - [x] G1.1 set_transformer iid, 20000 samples, 100 epochs, tag e100: P3 FAIL (k_exact 0.905, deg-seq 0.904, H<=0.25w 0.981)
 - [ ] G1.2 ood_deg4 e100
 - [ ] G1.3 seeds 1 and 2 for iid (tags e100_s1, e100_s2)
@@ -17,10 +45,10 @@ Source of truth: `src/proposal/06_EXECUTION_PLAN.md` (Session 1, Track G). Resul
 - [x] First version of the report: symmetry audit, slot-collapse proof, EquiCollapse proposal. No training for the new method.
 - [x] Second pass: options with pros and cons, literature check, overall verdict (report section 1 and section 12).
 - [x] EquiCollapse implemented in `methods/equi_collapse/` (cell_complex.py, model.py, evaluate_extended.py, tests); `run.py` gained `--clean-labels`, `--rot-aug`, `--layers` (all default off). The generator label bug stays unfixed; `--clean-labels` corrects train and val labels only.
-- [ ] Approved by the user 2026-11-03. Training queue running, one job at a time, CPU 4 threads. To resume, run these one at a time, skipping any whose `metrics.json` exists, each with `--epochs 80 --n-val 1000 --clean-labels --resume --threads 4`. Add `--lr 0.002 --batch-size 64` for `equi_collapse` (tags `n<N>_e80`) and `--rot-aug` for `set_transformer` (tags `clrot_n<N>_e80`): iid n8000, ood_deg4 n8000, iid n500, iid n2000, ood_size n8000, iid n8000 with `--seed 1` and `--seed 2` (tag suffix `_s1`, `_s2`).
+- [x] (Superseded by `rerun_queue.py`, 2026-12-25.) Approved by the user 2026-11-03. Training queue running, one job at a time, CPU 4 threads. To resume, run these one at a time, skipping any whose `metrics.json` exists, each with `--epochs 80 --n-val 1000 --clean-labels --resume --threads 4`. Add `--lr 0.002 --batch-size 64` for `equi_collapse` (tags `n<N>_e80`) and `--rot-aug` for `set_transformer` (tags `clrot_n<N>_e80`): iid n8000, ood_deg4 n8000, iid n500, iid n2000, ood_size n8000, iid n8000 with `--seed 1` and `--seed 2` (tag suffix `_s1`, `_s2`).
 - [x] Deck method slides written: `publications/Midcurve_LaTeX/midcurve_gdl_method.tex`, switches in `midcurve_switches.tex`, `seminar_midcurve_content.tex` uses them, references added. Not yet compiled.
-- [ ] State when the session closed (2026-11-03): 9 of 14 runs have `metrics.json`; `set_transformer/ood_size__clrot_n8000_e80` was at about epoch 75 of 80; seeds s1 and s2 (4 runs) not started. Results not evaluated, no results slides. `\showGDLResults` is set to false in `midcurve_switches.tex` so the deck can compile without the missing results file; set it back to true once `midcurve_gdl_results.tex` exists.
-- [ ] Then run `methods/equi_collapse/evaluate_extended.py`, write `src/proposal/RESULTS_gdl.md`, the method README and notebook, and `publications/Midcurve_LaTeX/midcurve_gdl_results.tex` (required by the deck while `\showGDLResultstrue`), reporting the results at whatever quality they have. Compile both drivers, run /verify-pdf, and update paths in `07_GDL_RESEARCH_REPORT.md` (`prepare_data.py` is now `common/prepare_data.py`).
+- [x] (Historical.) State when the session closed (2026-11-03): 9 of 14 runs have `metrics.json`; `set_transformer/ood_size__clrot_n8000_e80` was at about epoch 75 of 80; seeds s1 and s2 (4 runs) not started. Results not evaluated, no results slides. `\showGDLResults` is set to false in `midcurve_switches.tex` so the deck can compile without the missing results file; set it back to true once `midcurve_gdl_results.tex` exists.
+- [x] (Done at the 2026-11-03 close-out.) Then run `methods/equi_collapse/evaluate_extended.py`, write `src/proposal/RESULTS_gdl.md`, the method README and notebook, and `publications/Midcurve_LaTeX/midcurve_gdl_results.tex` (required by the deck while `\showGDLResultstrue`), reporting the results at whatever quality they have. Compile both drivers, run /verify-pdf, and update paths in `07_GDL_RESEARCH_REPORT.md` (`prepare_data.py` is now `common/prepare_data.py`).
 
 ## EquiCollapse closed out 2026-11-03 (late) at agreed quality
 Done: extended eval, `RESULTS_gdl.md`, method README + notebook, deck results slides (`midcurve_gdl_results.tex`, `\showGDLResultstrue`), both decks compiled and verified, geometry README / CLAUDE.md / README method lists, report paths, generator fix + regression test (45 passed, 2 skipped). Not done: seeds 1 and 2 (stopped on purpose), items below. CheatSheet note: the results table is tight in its narrow column (pages 10-11), not fixed.

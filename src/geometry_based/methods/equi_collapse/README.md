@@ -12,11 +12,11 @@ Results and caveats: `../../../proposal/RESULTS_gdl.md` (read the label caveat t
 
 - `cell_complex.py`: interior Delaunay complex, features, dual graph, `decode`.
 - `model.py`: `EquiLayer`, `EquiCollapseNet`, training loop; registered as `--model equi_collapse`.
-- `evaluate_extended.py`: loads existing `best.pt` files and compares classical, set transformer (e100 and rotation-augmented
-  control) and EquiCollapse on published and corrected labels, rotations, test-time noise, degree-4 shapes and real shapes.
-  Writes `runs/extended_metrics.json`.
+- `evaluate_extended.py`: loads the `best.pt` of every finished `fix_*` run and compares classical, the rotation-augmented set
+  transformer control and EquiCollapse on rotations, test-time noise, degree-4 shapes and real shapes. Writes
+  `runs/extended_metrics_fixed.json`. `runs/extended_metrics.json` is the record of the runs made before the generator fix.
 - `tests/test_equi_collapse.py`: equivariance and decode tests.
-- `notebook.ipynb`: loads `runs/extended_metrics.json` and prints the comparison table.
+- `notebook.ipynb`: loads `runs/extended_metrics_fixed.json` and prints the comparison table.
 - `runs/<split>__<tag>/`: `metrics.json`, `grid.png`, `log.csv`, `args.json` committed; `best.pt` and `last.pt` ignored.
 
 ## Run
@@ -24,14 +24,17 @@ Results and caveats: `../../../proposal/RESULTS_gdl.md` (read the label caveat t
 From `src/geometry_based`, env `genai`, one heavy job at a time:
 
 ```
-conda run -n genai python run.py train --model equi_collapse --split iid --tag n8000_e80 --epochs 80 --n-train 8000 --n-val 1000 --clean-labels --lr 0.002 --batch-size 64 --resume --threads 4
+conda run --no-capture-output -n genai python rerun_queue.py --max-minutes 105 --threads 4     # trains what is left, skips finished runs
+conda run -n genai python run.py train --model equi_collapse --split iid --tag fix_n500_e80_s0 --epochs 80 --n-train 500 --n-val 1000 --lr 0.002 --batch-size 64 --resume --threads 4     # one run
 conda run -n genai python methods/equi_collapse/evaluate_extended.py
 ```
 
-`--clean-labels` removes spurious collinear nodes from train and val labels only. The generator bug in
-`common/prepare_data.py` was fixed on 2026-11-03; every run in `runs/` predates the fix, so the flag is a no-op on new data. `--rot-aug` is for the set-transformer control, not for this model.
+The generator bug in `common/prepare_data.py` (spurious collinear nodes in the labels) was fixed on 2026-11-03. Runs tagged
+`fix_*` were made after the fix; all others predate it. `--clean-labels` is a no-op on new data. `--rot-aug` is for the
+set-transformer control, not for this model.
 
 ## Status
 
-Trained at 500, 2000 and 8000 shapes (seed 0) and on `ood_deg4` and `ood_size`; seeds 1 and 2 are listed in `RESULTS_gdl.md`.
+On the fixed generator: 500 shapes, seeds 0 to 2. Before the fix (seed 0 only): 500, 2000 and 8000 shapes, `ood_deg4` and
+`ood_size`. What is left is in `../../TODO.md`.
 Evidence is synthetic hole-free rectilinear shapes plus four real ones; other geometry families are untested.

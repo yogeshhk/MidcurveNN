@@ -92,8 +92,8 @@ class GraphormerBackbone(nn.Module):
 
         # Graphormer expects integer atom types; project our (x,y) → embedding dim
         # via its input_nodes embedding by converting coords to a single int index
-        # (a simplification — coords are binned to 256 buckets per axis).
-        BINS = 256
+        # (a simplification: coords are binned so the joint id stays below num_atoms).
+        BINS = int((self.backbone.config.num_atoms - 1) ** 0.5)
         x_bin = (x_dense.clamp(0, 1) * (BINS - 1)).long()     # (B, N, 2)
         node_ids = x_bin[..., 0] * BINS + x_bin[..., 1]       # (B, N) flatten to 1D token
         node_ids = node_ids.unsqueeze(-1)                      # (B, N, 1) — HF Graphormer expects 3D input_nodes
@@ -112,7 +112,7 @@ class GraphormerBackbone(nn.Module):
         edge_zeros = torch.zeros(B, max_n, max_n, 1, dtype=torch.long, device=x.device)
         outputs = self.backbone(
             input_nodes=node_ids,
-            input_edges=edge_zeros,
+            input_edges=edge_zeros.unsqueeze(3),  # (B, N, N, hops, edge features)
             attn_bias=attn_bias,
             in_degree=adj.sum(-1).long(),
             out_degree=adj.sum(-2).long(),

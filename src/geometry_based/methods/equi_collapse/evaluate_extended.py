@@ -1,11 +1,13 @@
 """Compare trained models on the same tests beyond run.py's metrics.json. Trains nothing; loads existing best.pt files.
 
 Run from src/geometry_based:  conda run -n genai python methods/equi_collapse/evaluate_extended.py
-Writes methods/equi_collapse/runs/extended_metrics.json.
+Compares the classical rule with every finished `fix_*` run (fixed generator, see rerun_queue.py) and writes
+methods/equi_collapse/runs/extended_metrics_fixed.json. The older extended_metrics.json is the record of the
+runs made before the generator fix; it cannot be rebuilt (checkpoints and that generator are gone).
 
 Tests (all on seed-2 synthetic data, or real shapes):
-  iid_published     labels exactly as generated, including the known collinear artefact nodes
-  iid_corrected     collinear degree-2 nodes removed from the ground truth
+  iid_published     labels exactly as generated
+  iid_corrected     collinear degree-2 nodes removed from the ground truth (same as above since the generator fix)
   rot_<deg>         corrected labels, profile and labels rotated by <deg> degrees (300 samples)
   noise_<s>         corrected labels; walls subdivided up to 40 vertices, then every vertex jittered by s * w (300 samples)
   deg4_corrected    degree-4-only shapes, corrected labels
@@ -13,6 +15,7 @@ Tests (all on seed-2 synthetic data, or real shapes):
 Noise is applied at test time only; no model here was trained on noisy shapes.
 """
 import argparse
+import glob
 import json
 import os
 import sys
@@ -81,15 +84,16 @@ def load(model, run):
     return mod.make_predictor(mod.load_best(path, CFG), CFG)
 
 
-# name -> (model, run folder, trained without degree 4?)
-MODELS = {
-    "classical": ("classical", None, False),
-    "set_transformer_e100_published_labels": ("set_transformer", "iid__e100", False),
-    "set_transformer_control_n8000": ("set_transformer", "iid__clrot_n8000_e80", False),
-    "equi_collapse_n8000": ("equi_collapse", "iid__n8000_e80", False),
-    "set_transformer_control_n8000_nodeg4": ("set_transformer", "ood_deg4__clrot_n8000_e80", True),
-    "equi_collapse_n8000_nodeg4": ("equi_collapse", "ood_deg4__n8000_e80", True),
-}
+def find_models():
+    """name -> (model, run folder, trained without degree 4?) for every finished fix_* run that has a checkpoint."""
+    out = {"classical": ("classical", None, False)}
+    for model in ("set_transformer", "equi_collapse"):
+        for split in ("iid", "ood_deg4"):
+            for path in sorted(glob.glob(os.path.join(runs_dir(model), split + "__fix_*"))):
+                if os.path.exists(os.path.join(path, "metrics.json")) and os.path.exists(os.path.join(path, "best.pt")):
+                    run = os.path.basename(path)
+                    out["%s/%s" % (model, run)] = (model, run, split == "ood_deg4")
+    return out
 
 
 def main():
@@ -105,7 +109,7 @@ def main():
         if s["deg_max"] == 4:
             d4.append(clean(s))
     out = {}
-    for name, (model, run, nodeg4) in MODELS.items():
+    for name, (model, run, nodeg4) in find_models().items():
         pred = load(model, run)
         if pred is None:
             print("SKIP (no checkpoint):", name, flush=True)
@@ -127,7 +131,7 @@ def main():
         for k, v in res.items():
             print("  %-16s n=%4d k_exact %.3f deg %.3f H<=.25w %.3f ok %.3f F1 %.3f" % (
                 k, v["n"], v["k_exact"], v["deg_seq"], v["h_le_025w"], v["ok_025w"], v["edge_f1"]), flush=True)
-    path = os.path.join(runs_dir("equi_collapse"), "extended_metrics.json")
+    path = os.path.join(runs_dir("equi_collapse"), "extended_metrics_fixed.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
     print("wrote", path)
