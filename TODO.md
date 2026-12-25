@@ -11,12 +11,8 @@ repo root gives a global picture without digging through every subfolder.
 In order. Each is ticked only when the author has seen it.
 
 **Before the Sunday post (2026-12-27)**
-- [ ] Clone and run: from a fresh clone, follow the README and run the code. The post asks people to do
-  this before contacting, so it must work first. Tried 2026-12-25 on a simulated clone, not yet seen: passes after
-  fixes to `README.md` and `src/environment_genai.yml`. **Commit and push those before the post goes out**, then try
-  one real clone. Not run: the full graph training and the legacy workflow.
-- [ ] Post the LinkedIn draft (on the author's Desktop) after the check above. Its contact condition is for the post
-  only, not the README.
+- [ ] Post the LinkedIn draft (on the author's Desktop; scheduled). Its contact condition is for the post only, not the
+  README.
 
 **Research**
 - [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. `src/bench/make_variants.py` makes
