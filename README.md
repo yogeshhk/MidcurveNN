@@ -1,6 +1,11 @@
 # MidcurveNN
 Midcurve by Neural Networks
 
+**A research project run with Claude Code as co-scientist.** It proposes approaches, the author evaluates them, and
+the ones worth pursuing are implemented and written up: a paper every six to twelve months, with new sections in the
+presentation deck. Geometry-based approaches come first; neural encoder-decoders where they help. The work is about
+midcurves only.
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.10](https://img.shields.io/badge/python-3.10-blue.svg)](https://www.python.org/downloads/release/python-310/)
 
@@ -109,7 +114,7 @@ Each of `image_based/`, `geometry_based/`, and `text_based/` has an `analysis_re
 documenting known bugs, design risks, and accuracy recommendations for that approach
 (as of 2026-08-02, `image_based/`'s cataloged bugs are all fixed and test-verified,
 `text_based/`'s code-level bugs are mostly fixed and test-verified, and
-`geometry_based/` is hibernated per the maintainer; a dataset-leakage/regeneration
+`geometry_based/` comes first in current work; a dataset-leakage/regeneration
 fix shared across all three phases has been decided but not yet executed -- see
 `TODO.md`).
 

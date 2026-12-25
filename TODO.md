@@ -3,13 +3,45 @@
 Index only, not a duplicate: points at where the real plans/status live so "what's next" from the
 repo root gives a global picture without digging through every subfolder.
 
+## Author: now
+- [ ] Commit and push the README positioning, this file and the LinkedIn draft.
+- [ ] Finish the repository history clean-up, then work from a fresh clone (commit first, or today's changes are lost).
+
+## Direction: Claude Code as co-scientist (author, 2026-12-25)
+
+Adds to the programme below. Midcurves only.
+
+**Positioning (the README states it)**
+- [x] Bring `CLAUDE.md` and the old sections here in line: geometry comes first, no longer hibernated.
+
+**Dataset**
+- [x] The author reviewed the PhD shapes; verdicts in `src/bench/review/review_notes.md`.
+- [ ] Later: one curated dataset that serves the image, text and geometry approaches alike.
+
+**Approaches**
+- [ ] (Sonnet) Run `classical_voronoi` on all shapes in `src/data/golden/` and draw its midcurve beside the approved
+  one. Shapes with holes need several profile loops, which the current code does not read.
+- [ ] Voronoi plus cleanup, geometry track. `classical_voronoi` already exists with some spur removal, so the work is
+  to improve it beside the old one and test where it breaks: curves, holes, noise, non-orthogonal shapes.
+- [ ] Claude proposes further geometry approaches for the author to evaluate.
+
+**Papers (Opus tasks)**
+- [ ] Research summary for later papers, in `publications/`: from the author's own papers and LaTeX sources (not the
+  full thesis), what was done, what worked, what did not, and the gaps.
+- [ ] A new paper on the proposed method, in a new folder beside the old; existing papers and the thesis are not
+  edited.
+
+**Outreach**
+- [ ] Find a conference to present the work, and a route to guide M.Tech students.
+- [ ] Author (later): post `publications/linkedin_post_2026-12-25.md` on LinkedIn (its contact condition is for the
+  post only, not the README).
+
 ## Next: benchmark and research programme (author, 2026-12-24)
 
 This section comes first; everything below it is older. Rule: few critical fixes, new work beside the old, one new
 approach open at a time. The correct answer is the clean CAD midcurve, not the medial axis.
 
 **Critical fixes**
-- [ ] Finish the repository history clean-up, then work only from a fresh clone.
 - [ ] README: replace the first picture (it shows a failed old prediction), update the status block, add EquiCollapse with its
       limits, remove the legacy recipe, name `src/environment_genai.yml` and the shallow clone.
 - [ ] CONTRIBUTING: remove both `prepare_data.py` steps (it deletes data); correct the environment and test paths.
@@ -29,9 +61,8 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
 - [ ] One master JSON per shape; pictures, graphs and text are generated from it; fixed split lists.
 - [ ] One scoring script, tested on cases with known answers.
 - [ ] Generator of shape families with exact answers; some families never shown in training.
-- [ ] Import the PhD shapes and make a picture sheet of them with their stored midcurves.
-- [ ] Author (later): mark each PhD midcurve right or wrong. Until then they are not an answer key, because they are the
-      output of the author's own algorithm.
+- [ ] Teach the track loaders to read shapes with holes (several profile loops) before using the golden data.
+- [ ] Treat 1my and my as one shape in any train and test split (same profile points).
 - [ ] Score the rules, then the existing methods with at least three seeds, then adapted methods of other people.
 
 **New approaches**
@@ -92,7 +123,7 @@ generalization. This is documented consistently across all three `analysis_repor
 |---|---|---|---|
 | Phase I: Image-based | `src/image_based/` | Implemented, 7 encoder-decoder variants; all cataloged bugs fixed 2026-08-02 except the augmentation-leakage/dataset-regeneration pair (Bugs 7, 11). 48/48 tests passing. **Bugs 7/11 filed as issue 7, 2026-08-13** -- blocked on a missing `drawsvg` dependency, 4,344 git-tracked data files, and the retraining that would have to accompany regeneration. | See [`src/image_based/analysis_report.md`](src/image_based/analysis_report.md) |
 | Phase II: Text/LLM-based | `src/text_based/` | Implemented with caveats: 6 code-level bugs fixed 2026-08-02 (B1, B3, B5, B6, B8, B9), 44/45 tests passing. Reported metrics (QLoRA Qwen2.5-7B: MAE=0.78, PSR=98%) still reflect train/test leakage; fix decided (leave-one-shape-out), **filed as issues 1-6, 2026-08-13**, not executed. Nemotron-Mini-4B few-shot also working. | See [`src/text_based/analysis_report.md`](src/text_based/analysis_report.md) |
-| Phase III: Geometry-based | `src/geometry_based/` | Implemented (from-scratch Graph Transformer + fine-tuned Graphormer variant). Node positions roughly learned; **topology not learned at all** (adjacency BCE ~1.15, i.e. chance). Hibernated 2026-08-02; **promoted 2026-08-13 to a written MS/PhD research topic** rather than a bug-fixing effort. | Proposal: [`publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex`](publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex); technical detail: [`src/geometry_based/analysis_report.md`](src/geometry_based/analysis_report.md) |
+| Phase III: Geometry-based (comes first since 2026-12-25, see the top sections) | `src/geometry_based/` | Implemented (from-scratch Graph Transformer + fine-tuned Graphormer variant). Node positions roughly learned; **topology not learned at all** (adjacency BCE ~1.15, i.e. chance). Hibernated 2026-08-02; **promoted 2026-08-13 to a written MS/PhD research topic** rather than a bug-fixing effort. | Proposal: [`publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex`](publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex); technical detail: [`src/geometry_based/analysis_report.md`](src/geometry_based/analysis_report.md) |
 
 ## Open problems (from root README's "Pending" section)
 
@@ -206,11 +237,10 @@ real end-to-end training runs for `simple`/`dense` and a manual non-square check
 - [ ] Bug 11 (MEDIUM) -- `unet-splits/` cannot be regenerated from raw data -- related to Bug 7,
       same decided fix applies (regenerate together, once execution starts)
 
-### `src/geometry_based/analysis_report.md` -- HIBERNATED (2026-08-02)
+### `src/geometry_based/analysis_report.md` -- open again (2026-12-25)
 
-Per the maintainer: Phase III (geometry-based) is not ready at all right now. Not picking up
-bug-fixing here until the maintainer explicitly says to revisit it -- don't propose this as
-"next work" in the meantime.
+Hibernated on 2026-08-02; lifted by the author on 2026-12-25. Geometry-based approaches now come first
+(see the top sections). The rule still holds: few critical fixes, new work beside the old.
 
 ### `src/text_based/analysis_report.md` -- in progress, started 2026-08-02
 

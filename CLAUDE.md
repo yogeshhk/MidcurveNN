@@ -37,6 +37,10 @@ Each of `src/image_based/`, `src/geometry_based/`, `src/text_based/` is independ
   `unet-splits/`); no file moves, zips or legacy-folder moves without the user's confirmation (the 2026-11-03 reorganisation was done on the user's explicit instruction, task by task; it does not lift this rule for future work); no CI,
   no CODE_OF_CONDUCT, no issue templates.
 
+Direction (author, 2026-12-25): geometry-based approaches come first (neural encoder-decoders where they help), the
+geometry track is no longer hibernated, and Claude Code works as co-scientist. The plan is in the top sections of
+`TODO.md`. This supersedes the older notes below wherever they call Phase III hibernated.
+
 The notes below describe the legacy code and remain true for it.
 
 ## Status (legacy): closed for active development (2026-08-13)
@@ -359,9 +363,8 @@ design risks, and accuracy recommendations):
   image_based/methods/pix2pix/test_pix2pix.py image_based/methods/pix2pix/img2img/test_img2img.py
   image_based/tests/test_legacy_image_based.py -v` (48/48 passing), plus real end-to-end
   training runs for a couple of the encoder-decoders.
-- `src/geometry_based/docs/analysis_report.md` -- no code changes applied. **Hibernated as of
-  2026-08-02** per the maintainer (Phase III is "not ready at all" right now) -- do not
-  pick this up as "next work" until explicitly told to revisit it.
+- `src/geometry_based/docs/analysis_report.md` -- no code changes applied from it. It was hibernated on
+  2026-08-02; that is lifted (author, 2026-12-25): geometry-based work now comes first.
 - `src/text_based/docs/analysis_report.md` -- as of 2026-08-02, 6 of the cataloged bugs are
   fixed and verified with synthetic-data checks (real QLoRA training runs are
   impractical to use for verification here): B1 (`run_pipeline.py` called a
