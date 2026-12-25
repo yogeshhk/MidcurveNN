@@ -16,7 +16,6 @@ Source of truth: `src/proposal/06_EXECUTION_PLAN.md` (Session 1, Track G). Resul
 ## GDL research (2026-11-03, see `src/proposal/07_GDL_RESEARCH_REPORT.md`)
 - [x] First version of the report: symmetry audit, slot-collapse proof, EquiCollapse proposal. No training for the new method.
 - [x] Second pass: options with pros and cons, literature check, overall verdict (report section 1 and section 12).
-- [ ] HOLD G1.2 to G1.5: about 10% of synthetic labels have a spurious collinear node (`prepare_data.py:104`). Decide on the label fix first.
 - [x] EquiCollapse implemented in `methods/equi_collapse/` (cell_complex.py, model.py, evaluate_extended.py, tests); `run.py` gained `--clean-labels`, `--rot-aug`, `--layers` (all default off). The generator label bug stays unfixed; `--clean-labels` corrects train and val labels only.
 - [ ] Approved by the user 2026-11-03. Training queue running, one job at a time, CPU 4 threads. To resume, run these one at a time, skipping any whose `metrics.json` exists, each with `--epochs 80 --n-val 1000 --clean-labels --resume --threads 4`. Add `--lr 0.002 --batch-size 64` for `equi_collapse` (tags `n<N>_e80`) and `--rot-aug` for `set_transformer` (tags `clrot_n<N>_e80`): iid n8000, ood_deg4 n8000, iid n500, iid n2000, ood_size n8000, iid n8000 with `--seed 1` and `--seed 2` (tag suffix `_s1`, `_s2`).
 - [x] Deck method slides written: `publications/Midcurve_LaTeX/midcurve_gdl_method.tex`, switches in `midcurve_switches.tex`, `seminar_midcurve_content.tex` uses them, references added. Not yet compiled.
@@ -41,8 +40,6 @@ Env: `conda run -n genai python ...` from `src/geometry_based`. One heavy job at
 9. [ ] Tick this file and `src/proposal/06_EXECUTION_PLAN.md` (GDL / EquiCollapse ledger line). Write a final summary for the user.
 
 UPDATE 2026-11-03 (late): generator fixed (`common/prepare_data.py` collinear merge; regression test added; geometry tests 45 passed, 2 skipped). The seed queue was stopped at epoch ~16 of `equi_collapse` s1 (no seed run finished). All runs listed above were trained on the OLD generator with `--clean-labels`; the iid test labels still carry the artefact. They need a re-run on the fixed generator to be consistent: see the re-run decision. `RESULTS_gdl.md` and `midcurve_gdl_results.tex` describe the old-generator runs.
-
-Superseded decision (done): fix the label generator bug (`common/prepare_data.py`, spurious collinear nodes in ~10% of samples) and then release the held G1.2 to G1.5 runs; stale note in `D:\Yogesh\GitHub\CLAUDE.md` saying MidcurveNN is absent locally.
 
 ## Later
 - Learned adjacency head only if the MST is shown to fail (it has not).

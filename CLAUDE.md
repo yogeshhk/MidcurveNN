@@ -40,7 +40,9 @@ Each of `src/image_based/`, `src/geometry_based/`, `src/text_based/` is independ
   1-channel input: UNet F1 0.999 on the `pose` split, the same as with 3 channels (`RESULTS_image.md`);
   the pose split is interpolation over 4 shapes, so only leave-one-shape-out says anything about generalisation.
 - Text track: built, NOT RUN; `src/proposal/RESULTS_text.md` says so and gives the restart recipe.
-- `src/environment_genai.yml` is a curated, untested recipe for the `genai` env (the legacy `src/environment.yml` is not buildable).
+- `src/environment_genai.yml` is the recipe for the `genai` env. It was built once, on 2026-12-25, in a simulated fresh
+  clone on the author's machine only; not yet on a real clone or another machine. The legacy `src/environment.yml` is not
+  buildable.
 - Rules for agents: one heavy training job per resource at a time (image owns the GPU; graph runs
   CPU-only with `--threads 2`); never run `src/utils/prepare_data.py` (it deletes `images-combo/` and
   `unet-splits/`); no file moves, zips or legacy-folder moves without the user's confirmation (the 2026-11-03 reorganisation was done on the user's explicit instruction, task by task; it does not lift this rule for future work); no CI,
@@ -62,7 +64,7 @@ draft in `publications/linkedin_post_2026-08-13.md`).
 
 Build gotcha for the carousel: beamer has **no** `aspectratio=11` option (tried; 100 errors, no
 PDF). The square page comes from re-invoking `\geometry{papersize={128mm,128mm}}` *after* the class
-loads, since beamer loads `geometry` itself. The `t` class option is also load-bearing — without it
+loads, since beamer loads `geometry` itself. The `t` class option is also load-bearing: without it
 beamer vertically centres each frame and leaves a gap under the title.
 
 Practical consequences for a future session:
@@ -93,8 +95,10 @@ Reorganised on 2026-11-03 into one template for all three approaches (plan and m
 
 ```
 src/
-├── config.py, environment.yml, benchmark.py, run_all_tests.py, pytest.ini, conftest.py
+├── config.py, environment_genai.yml, environment.yml (legacy), benchmark.py, run_all_tests.py, pytest.ini, conftest.py
 ├── data/raw/                    # raw .dat/.mid/.edges shared by ALL approaches (do not move)
+├── data/golden/                 # approved midcurves, built by bench/make_golden.py (data/variants/ is git-ignored)
+├── bench/                       # golden data, variants and picture-sheet scripts; review/ holds the verdicts
 ├── utils/                       # shared legacy utilities (prepare_data.py deletes images-combo/ and unet-splits/: never run)
 ├── proposal/                    # plans, reports, RESULTS_*.md
 │
@@ -128,8 +132,8 @@ best.pt ignored). Smoke runs are `runs/smoke__<split>/` and git-ignored.
 
 ## Environment Setup
 
-Current reality: use the conda env `genai` (see the new workflow above). The `midcurvenn` env below
-is the legacy recipe and does not currently exist; a buildable `environment.yml` is a planned item.
+Use the conda env `genai` (see the new workflow above); its recipe is `src/environment_genai.yml`. The `midcurvenn`
+env below is the legacy recipe, does not currently exist and is not buildable.
 
 ```bash
 cd src
@@ -148,12 +152,13 @@ The environment targets Python 3.10 with TensorFlow 2.13, PyTorch, Keras, and Hu
 ## Common Commands
 
 ### Generate training data from raw `.dat`/`.mid` files
+Legacy only, and not for agents: it deletes `images-combo/` and `unet-splits/` (see the rules above).
 ```bash
 cd src
 python utils/prepare_data.py
 ```
 Reads ASCII coordinate files from `src/data/raw/`, rasterizes via DrawSVG with augmentations
-(rotation 0–350°, translation, mirroring). Outputs:
+(rotation 0 to 350°, translation, mirroring). Outputs:
 - PNG pairs → `src/image_based/data/image-pairs/` (shared by simple/cnn/dense/denoiser)
 - UNet split PNGs → `src/image_based/data/unet-splits/train|test/`
 - Pix2Pix combo JPGs → `src/image_based/data/images-combo/train|val|test/`
@@ -288,21 +293,22 @@ Geometry-based scripts auto-resolve `src/data/raw` relative to `__file__`.
 
 | Directory | Architecture | Image size |
 |---|---|---|
-| `simpleencoderdecoder/` | 1 dense hidden layer (100 units) | 100×100 |
-| `cnnencoderdecoder/` | 4-level Conv2D encoder + Conv2DTranspose decoder | 128×128 |
-| `denseencoderdecoder/` | Fully connected (10,000 dims) | 100×100 |
-| `denoiserencoderdecoder/` | Denoising autoencoder (uses simple as first stage) | 100×100 |
-| `unet/` | 8-level UNet, auxiliary decoder, CoordConv, 2-stage WBCE | 256×256 |
-| `pix2pix/` | Pix2Pix GAN with discriminator (Keras) | 256×256 |
-| `img2img/` | Pix2Pix GAN (PyTorch) | 256×256 |
+| `methods/simple_encoder_decoder/` | 1 dense hidden layer (100 units) | 100×100 |
+| `methods/cnn_encoder_decoder/` | 4-level Conv2D encoder + Conv2DTranspose decoder | 128×128 |
+| `methods/dense_encoder_decoder/` | Fully connected (10,000 dims) | 100×100 |
+| `methods/denoiser_encoder_decoder/` | Denoising autoencoder (uses simple as first stage) | 100×100 |
+| `methods/unet/` | 8-level UNet, auxiliary decoder, CoordConv, 2-stage WBCE | 256×256 |
+| `methods/pix2pix/` | Pix2Pix GAN with discriminator (Keras) | 256×256 |
+| `methods/pix2pix/img2img/` | Pix2Pix GAN (PyTorch) | 256×256 |
 
 ### Geometry-based approaches (`src/geometry_based/`)
 
 | Directory | Description |
 |---|---|
+| `set_transformer/`, `classical_voronoi/`, `equi_collapse/` (under `methods/`) | The current methods: see each `README.md` |
 | `graph_transformer/` | Non-auto-regressive Graph Transformer trained from scratch. Input: polygon graph (nodes=corners, features=(x,y)). Output: midcurve coords + adjacency. Loss: Chamfer + BCE. |
 | `finetuned_graph_transformer/` | Pretrained `clefourrier/graphormer-base-pcqm4mv2` (HuggingFace) fine-tuned in two phases: frozen head-only → joint fine-tuning. |
-| `gnnencoderdecoder/` | Legacy stub: not implemented, kept for reference. |
+| `gnn_encoder_decoder/` | Legacy stub: not implemented, kept for reference. |
 
 ### Data format
 Raw data in `src/data/raw/`:
@@ -313,7 +319,7 @@ Shapes: I, L, T, Plus (simple); and many complex shapes under `PhDdata/` subdire
 
 ## Known Gotchas
 
-- **`src/utils/prepare_data.py` lazy imports**: TensorFlow and matplotlib are imported lazily (try/except at the top) so that geometry and text tests can import the module without those heavy deps installed. Do not move them to unconditional top-level imports: CI jobs will break.
+- **`src/utils/prepare_data.py` lazy imports**: TensorFlow and matplotlib are imported lazily (try/except at the top) so that geometry and text tests can import the module without those heavy deps installed. Do not move them to unconditional top-level imports: the light test subset will break.
 
 - **`config` module name collision**: `src/config.py` and `src/text_based/common/utils/config.py` both register as `config` in `sys.modules`. When the full test suite runs, Phase I tests cache `src/config.py`; Phase II `create_brep_csvs` then picks up the wrong config. Test 24 (`test_24_create_brep_csvs_importable`) clears the stale cache entry before importing: do not remove that guard.
 

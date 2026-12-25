@@ -105,6 +105,8 @@ New per-track layout (each track is independent; only `src/data/raw/` is shared)
 src/
 ├── config.py  benchmark.py  run_all_tests.py  environment_genai.yml
 ├── data/raw/                   # .dat/.mid, plus .edges and splits.json (shared by all)
+├── data/golden/                # approved reference midcurves (not yet used by the tracks)
+├── bench/                      # builds the golden data and its variants; review/ holds the pictures and verdicts
 ├── utils/                      # shared legacy data prep / plotting (do not run prepare_data.py: it deletes datasets)
 ├── proposal/                   # plans, 06_EXECUTION_PLAN.md (live), 08_REORG_PLAN.md, RESULTS_*.md
 │
