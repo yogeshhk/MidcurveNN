@@ -23,6 +23,7 @@
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lcccc@{}}
 \toprule
 \textbf{Variant} & \textbf{Input} & \textbf{Loss} & \textbf{IoU} & \textbf{Branches} \\
@@ -32,6 +33,7 @@ Dense AE   & $100\times100$ & Medium & Med  & \texttimes \\
 CNN AE     & $128\times128$ & Low    & High & \texttimes \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 \begin{itemize}
@@ -91,7 +93,8 @@ CNN AE     & $128\times128$ & Low    & High & \texttimes \\
 \begin{frame}[fragile]\frametitle{Three Approaches: Summary}
 
 \begin{center}
-\small
+\footnotesize
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}p{1.8cm}p{2.2cm}p{2.0cm}p{2.2cm}@{}}
 \toprule
  & \textbf{Phase I} & \textbf{Phase II} & \textbf{Phase III} \\
@@ -107,6 +110,7 @@ Key limitation  & Rasterisation loss & Token arithmetic; repair needed & TopK fi
 Status          & Fully impl.        & Implemented    & Implemented \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 \vspace{2pt}

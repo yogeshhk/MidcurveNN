@@ -300,7 +300,7 @@ Can Neural Networks ``learn'' the dimension reduction transformation?
 This trade-off motivates the \textbf{three-phase} strategy:
 		\begin{itemize}
 		\item \textbf{Phase I}: Raster Image $\rightarrow$ Image (encoder-decoder variants)
-		\item \textbf{Phase II}: BRep JSON via LLMs, exact coords, current best performer
+		\item \textbf{Phase II}: BRep JSON via LLMs, exact coords
 		\item \textbf{Phase III}: Geometry graph $\rightarrow$ graph, exact, native branches
 		\end{itemize}
 
@@ -605,6 +605,7 @@ Problems of Geometric sequences
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}p{2.0cm}p{2.4cm}p{2.4cm}p{2.4cm}@{}}
 \toprule
  & \textbf{Phase I} & \textbf{Phase II} & \textbf{Phase III} \\
@@ -618,6 +619,7 @@ Key metric   & Visual quality      & PSR = 98\%$^{*}$    & Ongoing eval.      \\
 Status       & Fully impl.         & Implemented         & Implemented        \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 {\footnotesize $^{*}$Legacy, leaked, not re-measured. ``Best model'' means best of the earlier runs, not a verified ranking.}

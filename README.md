@@ -156,11 +156,17 @@ git clone --depth 1 https://github.com/yogeshhk/MidcurveNN.git
 
 ### New workflow (per-track `run.py`)
 
-The working environment is the conda env `genai`. Its recipe is `src/environment_genai.yml`; it was derived from a
-working env and has not yet been tested by building it from scratch. Launch with `conda run`:
+The working environment is the conda env `genai`. Its recipe is `src/environment_genai.yml`, built from scratch and
+tried on Windows in December 2026 (conda 23.1). The first build downloads about 3 GB, mostly PyTorch. If you already
+have an env called `genai`, add `-n <other-name>` to the create command and use that name below.
+
+Launch with `conda run`. It prints only when a command ends; add `--no-capture-output` to watch training. On a 2 GB
+laptop GPU the image training below takes about 20 minutes. The graph training runs on the CPU and takes an hour or
+more; try `--quick` first.
 
 ```bash
 # Environment (once, from the repository root)
+cd MidcurveNN
 conda env create -f src/environment_genai.yml
 
 # Image track
@@ -170,17 +176,17 @@ conda run -n genai python run.py train --model unet --split pose --tag h1 --epoc
 conda run -n genai python run.py eval  --model unet --split pose --tag h1 --tta
 
 # Graph track
-cd src/geometry_based
+cd ../geometry_based
 conda run -n genai python run.py prepare
 conda run -n genai python run.py baseline --model classical --split iid --tag t1
 conda run -n genai python run.py train --model set_transformer --split iid --tag e100 --epochs 100 --threads 2
 
 # Text track (NOT RUN, no results yet)
-cd src/text_based
+cd ../text_based
 conda run -n genai python run.py prepare
 
 # Tests, per track
-cd src
+cd ..
 conda run -n genai python run_all_tests.py   # one pytest process per approach
 ```
 
@@ -191,6 +197,8 @@ Run one heavy training job at a time. See each track's `README.md` and `TODO.md`
 Do not run `utils/prepare_data.py` casually: it deletes `images-combo/` and `unet-splits/`, and the
 legacy numbers it feeds are leaked. The legacy scripts need packages (TensorFlow, drawsvg, the QLoRA stack) that are
 not in `environment_genai.yml`, and there is no maintained recipe for them.
+
+Each section below starts from `src/`.
 
 ```bash
 cd src
@@ -206,38 +214,37 @@ python image_based/methods/simple_encoder_decoder/main_simple_encoderdecoder.py
 cd image_based/methods/unet && python train.py && python test.py
 # Each approach saves a results/results_grid.png (3 rows × 7 cols: Input | GT | Predicted)
 
-# --- Geometry-based (Phase III) ---
+# --- Geometry-based (Phase III), from src/ ---
 cd geometry_based/methods/graph_transformer
 python main_graph_transformer.py
 
 # Fine-tune pretrained Graphormer (Phase III-b)
-cd geometry_based/methods/finetuned_graph_transformer
-pip install transformers>=4.35
+cd ../finetuned_graph_transformer
+pip install "transformers>=4.35"
 python train.py
 
-# --- Text-based / LLM (Phase II) ---
+# --- Text-based / LLM (Phase II), from src/ ---
 cd text_based/common/utils
 python create_brep_csvs.py          # regenerate CSV dataset from base shapes
 
-cd ../finetuning
+cd ../../methods/qwen_qlora
 python data_validator.py            # validate CSV data
 python train.py                     # QLoRA fine-tune Qwen/Gemma/Mistral
 python run_pipeline.py --full       # full pipeline in one command
 python model_server.py --port 8000  # serve via FastAPI
 
-# --- Nemotron-Mini-4B (Phase II, nemotron3) ---
+# --- Nemotron-Mini-4B (Phase II, nemotron3), from src/ ---
 cd text_based/methods/nemotron_qlora
 python hf_sft_trainer.py            # Approach 1: HuggingFace SFTTrainer QLoRA
 python unsloth_trainer.py           # Approach 2: Unsloth-accelerated QLoRA (PEFT fallback)
 python fewshot_prompter.py          # Approach 3: few-shot base-model inference (no fine-tuning)
 
-# --- Tests & Benchmark ---
-cd src
+# --- Tests & Benchmark, from src/ ---
 python run_all_tests.py                                       # all 3 approach suites, one process each
-cd src/image_based && python -m pytest -q   # Phase I only
-cd src/geometry_based && python -m pytest -q   # Phase III only
-cd src/text_based && python -m pytest -q   # Phase II only
-python benchmark.py                                   # cross-approach benchmark
+cd image_based && python -m pytest -q       # Phase I only
+cd ../geometry_based && python -m pytest -q   # Phase III only
+cd ../text_based && python -m pytest -q     # Phase II only
+cd .. && python benchmark.py                # cross-approach benchmark
 ```
 
 ## Thoughts

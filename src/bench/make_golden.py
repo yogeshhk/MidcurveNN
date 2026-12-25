@@ -104,7 +104,8 @@ def closed_profile(loops):
     return points, lines, segments
 
 
-def write_images(name, loops, points, edges):
+def write_images(name, loops, points, edges, folder=None):
+    folder = folder or GOLDEN / "image"
     xs, ys = zip(*[p for loop in loops for p in loop])
     scale = (SIZE - 2 * MARGIN) / max(max(xs) - min(xs), max(ys) - min(ys))
 
@@ -117,11 +118,11 @@ def write_images(name, loops, points, edges):
         layer = Image.new("1", (SIZE, SIZE), 0)
         ImageDraw.Draw(layer).polygon([pixel(p) for p in loop], fill=1)
         filled = ImageChops.logical_xor(filled, layer)
-    ImageChops.invert(filled.convert("L")).save(GOLDEN / "image" / (name + "_profile.png"))
+    ImageChops.invert(filled.convert("L")).save(folder / (name + "_profile.png"))
     target = Image.new("L", (SIZE, SIZE), 255)
     for i, j in edges:
         ImageDraw.Draw(target).line([pixel(points[i]), pixel(points[j])], fill=0, width=1)
-    target.save(GOLDEN / "image" / (name + "_midcurve.png"))
+    target.save(folder / (name + "_midcurve.png"))
 
 
 def write_json(name, loops, points, edges):

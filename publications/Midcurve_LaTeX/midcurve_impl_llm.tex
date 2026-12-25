@@ -220,7 +220,7 @@ Most models fail; only GPT-4 gives a correct answer. Results from various models
 \begin{frame}[fragile]\frametitle{Nemotron: Few-Shot Prompt }
 
   \begin{center}
-  \includegraphics[width=\linewidth,keepaspectratio]{nemotron_prompt}
+  \includegraphics[width=\linewidth,height=0.7\textheight,keepaspectratio]{nemotron_prompt}
   \end{center}
   
   
@@ -357,6 +357,7 @@ model.save_pretrained("Midcurve-Qwen-Coder-v1")
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}llccc@{}}
 \toprule
 \textbf{Approach} & \textbf{Model} & \textbf{PSR\,(\%)} & \textbf{MAE} & \textbf{Topo} \\
@@ -368,6 +369,7 @@ Fine-tune        & CodeT5-small       & $\sim$50 & N/A  & N/A        \\
 Few-shot (BRep)  & Nemotron-Mini-4B   & 85.7     & N/A  & 0.83\,\textit{(prelim.)} \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 \begin{itemize}

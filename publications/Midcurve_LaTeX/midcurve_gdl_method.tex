@@ -26,6 +26,7 @@ EquiCollapse: learning a collapse of the polygon's interior
 \vspace{4pt}
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}ll@{}}
 \toprule
 \textbf{GDL domain} & \textbf{Midcurve use} \\
@@ -37,6 +38,7 @@ Geodesics & Distance through the interior, across opposite walls \\
 Gauges & Local wall frames, boundary orientation \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 \end{frame}
 
@@ -44,6 +46,7 @@ Gauges & Local wall frames, boundary orientation \\
 \begin{frame}[fragile]\frametitle{Which Symmetries Does the Midcurve Have?}
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lc@{}}
 \toprule
 \textbf{Change to the polygon} & \textbf{Midcurve follows?} \\
@@ -56,6 +59,7 @@ Relabelling output nodes & Yes \\
 Stretching in one direction (affine) & \textbf{No} \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 \begin{itemize}
@@ -74,6 +78,7 @@ Stretching in one direction (affine) & \textbf{No} \\
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Test rotation} & 0$^\circ$ & 5$^\circ$ & 15$^\circ$ \\
@@ -81,6 +86,7 @@ Stretching in one direction (affine) & \textbf{No} \\
 Correct graph within $0.25w$ & 0.873 & 0.363 & 0.007 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 {\footnotesize 300 synthetic test shapes, published labels. Expected given the training; continuous rotation augmentation is the fair baseline.}
@@ -96,6 +102,7 @@ Correct graph within $0.25w$ & 0.873 & 0.363 & 0.007 \\
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lcc@{}}
 \toprule
 \textbf{Correct graph within $0.25w$, iid test} & \textbf{Published labels} & \textbf{Corrected} \\
@@ -104,6 +111,7 @@ Set transformer (100 epochs) & 0.893 & 0.920 \\
 Classical Voronoi & 0.813 & 0.862 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 {\footnotesize The generator is fixed now; runs shown here were trained before the fix, with cleaned training labels, and report both label sets. The real shapes are unaffected.}
@@ -133,6 +141,7 @@ One small network overfitted to one shape; largest distance from a true node to 
 
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 \textbf{Shape} & \textbf{Learned slots} & \textbf{Slots ended up} & \textbf{Wall-anchored slots} \\
@@ -143,6 +152,7 @@ T & 1.000 & on the mirror axis & 0.002 \\
 Plus & 1.000 & at the centre & 0.006 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 
 \textbf{Remedy:} index outputs by input elements. A symmetry then permutes the slots rather than pinning them.
@@ -212,6 +222,7 @@ Loss: cell-wise BCE plus a robust offset loss. No matching, since cells give the
 \begin{frame}[fragile]\frametitle{Other GDL Options Considered}
 \begin{center}
 \small
+\begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{@{}ll@{}}
 \toprule
 \textbf{Option} & \textbf{Verdict} \\
@@ -226,6 +237,7 @@ Autoregressive generation & Ordering is ambiguous on symmetric shapes \\
 Cell networks, link prediction & Later, for holes \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \end{center}
 \end{frame}
 

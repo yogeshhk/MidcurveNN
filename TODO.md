@@ -11,18 +11,23 @@ repo root gives a global picture without digging through every subfolder.
 In order. Each is ticked only when the author has seen it.
 
 **Before the Sunday post (2026-12-27)**
-- [ ] Clone and run: from a fresh clone, follow the README and run the code. Not yet tried. The post asks people to do
-  this before contacting, so it must work first.
-- [ ] Post `publications/linkedin_post_2026-12-25.md` (drafted, with that contact condition) after the check above.
+- [ ] Clone and run: from a fresh clone, follow the README and run the code. The post asks people to do
+  this before contacting, so it must work first. Tried 2026-12-25 on a simulated clone, not yet seen: passes after
+  fixes to `README.md` and `src/environment_genai.yml`. **Commit and push those before the post goes out**, then try
+  one real clone. Not run: the full graph training and the legacy workflow.
+- [ ] Post the LinkedIn draft (on the author's Desktop, with that contact condition) after the check above.
 
 **Research**
-- [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. One curated dataset for all approaches: not done.
+- [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. `src/bench/make_variants.py` makes
+  50 variants of each (picture pairs and rows with geometry), split by shape, in the ignored `src/data/variants/`. The
+  tracks do not load it yet.
 - [ ] Benchmark the existing approaches: not done (no run on the golden data yet).
 - [ ] New papers folder, reorganised beside the old papers: not done.
-- [ ] Paper on the new approach: not started. `publications/RESEARCH_SUMMARY.md` is written.
+- [ ] Paper on the new approach: not started. The research notes are local only.
 - [ ] New `.tex` files for the slide deck: not done.
 - [ ] Co-scientist way of working: stated in `CLAUDE.md` and below. No new approach has been proposed and evaluated yet.
-- [ ] Scout for a new conference to present at: not done.
+- [ ] Scout for a new conference to present at: done 2026-12-25, not yet seen:
+  the list is local only, in `private/`.
 
 ## Direction: Claude Code as co-scientist (author, 2026-12-25)
 
@@ -36,26 +41,20 @@ Adds to the programme below. Midcurves only.
 - [ ] Later: one curated dataset that serves the image, text and geometry approaches alike.
 
 **Approaches**
-- [ ] (Sonnet) Run `classical_voronoi` on all shapes in `src/data/golden/` and draw its midcurve beside the approved
-  one. Shapes with holes need several profile loops, which the current code does not read.
-- [ ] Voronoi plus cleanup, geometry track. `classical_voronoi` already exists with some spur removal, so the work is
-  to improve it beside the old one and test where it breaks: curves, holes, noise, non-orthogonal shapes.
 - [ ] Claude proposes further geometry approaches for the author to evaluate.
 
 **Papers (Opus tasks)**
-- [x] Research summary for later papers: [`publications/RESEARCH_SUMMARY.md`](publications/RESEARCH_SUMMARY.md) (2026-12-25).
+- [x] Research summary for later papers: kept local, in `private/`.
 - [x] Author answered its open questions (2026-12-25). (No second
   labeller: a paper says the labels are one author's. Bend rule: only where a flat edge closes the bend. End rule: reach flat end walls, stop inside at rounded or
   pointed ends. `Q`, `step` and `M` are corrected; `Wedge` is kept, although its ends turn to the bottom wall while `step` now runs to
   its end wall.)
-- [ ] Before comparing methods on noise: `classical_voronoi` takes the shortest profile edge as the wall width. Test a
-  local width instead, in a new variant beside the old.
-- [ ] A new paper on the proposed method, in a new folder beside the old; existing papers and the thesis are not
-  edited.
+- [ ] A new paper, kept local in `private/paper/` until it is accepted and presented; existing papers and the thesis are
+  not edited.
 
 **Outreach**
 - [ ] Find a conference to present the work, and a route to guide M.Tech students.
-- [ ] Author (later): post `publications/linkedin_post_2026-12-25.md` on LinkedIn (its contact condition is for the
+- [ ] Author (later): post the LinkedIn draft (on the author's Desktop) on LinkedIn (its contact condition is for the
   post only, not the README).
 
 ## Next: benchmark and research programme (author, 2026-12-24)
@@ -66,8 +65,11 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
 **Critical fixes**
 - [ ] `RESULTS_gdl.md`: remove the statement that the generator bug is not fixed.
 - [ ] Rebuild the PDFs whose sources changed (leaked-number labels): the seminar presentation and cheat sheet, the
-      two-pager (check it is still two pages) and the carousel, in `publications/Midcurve_LaTeX/`.
-- [ ] Build `environment_genai.yml` once from scratch and record the result.
+      two-pager (check it is still two pages) and the carousel, in `publications/Midcurve_LaTeX/`. Rebuilt
+      2026-12-25, not yet seen; two-pager still two pages. The two-pager and carousel need the XeTeX engine, as
+      their headers say. Overflowing tables and the clipped Nemotron slide fixed the same day.
+- [ ] Build `environment_genai.yml` once from scratch and record the result. Done 2026-12-25, not yet seen: the
+      conda recipe did not finish solving on conda 23.1; the packages now come from pip and the build works.
 - [ ] Check that the publisher PDFs under `publications/Midsurface_PhDThesis/` may be shared; if not, link the DOI.
 
 **Survey first (2D midcurves only)**
@@ -83,7 +85,8 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
 - [ ] Score the rules, then the existing methods with at least three seeds, then adapted methods of other people.
 
 **New approaches**
-- [ ] After the benchmark: one folder each in `src/<approach>/methods/`, following the author's local research plan.
+- [ ] After the benchmark: built in `private/code/`, following the author's local research plan; moved into
+  `src/<approach>/methods/` only when its paper is public.
 
 **Papers**
 - [ ] `publications/shared/` and `publications/papers/<topic>/`, starting with the survey; copy only, move nothing.
