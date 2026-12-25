@@ -86,9 +86,9 @@ def evaluate():
 
         # Denormalise
         c, s = data.centre, data.scale
-        prof_dn   = (data.x.numpy()    * s + c)
-        gt_mid_dn = (data.y.numpy()    * s + c)
-        pred_dn   = (coords_pred.cpu().numpy() * s + c)
+        prof_dn   = (data.x * s + c).numpy()
+        gt_mid_dn = (data.y * s + c).numpy()
+        pred_dn   = (coords_pred.cpu() * s + c).numpy()
 
         ch = chamfer_loss(coords_pred.cpu(), data.y).item()
         chamfer_scores.append(ch)

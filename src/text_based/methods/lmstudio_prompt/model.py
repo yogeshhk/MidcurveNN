@@ -73,6 +73,8 @@ class LMStudioPrompt:
 
     def generate(self, messages):
         import openai
+        if "qwen3" in self._resolve_model().lower():  # thinking can use all of max_tokens and leave no answer
+            messages = [dict(messages[0], content=messages[0]["content"] + "\n/no_think")] + list(messages[1:])
         msgs = prompts.merge_system_into_user(messages) if self._merge_system else messages
         t0 = time.time()
         try:

@@ -3,11 +3,10 @@ import argparse
 from transformers import (
     AutoTokenizer, 
     AutoModelForCausalLM, 
-    BitsAndBytesConfig, 
-    TrainingArguments
+    BitsAndBytesConfig
 )
 from peft import LoraConfig, get_peft_model
-from trl import SFTTrainer
+from trl import SFTConfig, SFTTrainer
 from config import Config
 from dataset_loader import MidcurveDataset
 from metrics import GeometricMetrics
@@ -115,7 +114,9 @@ def train():
     )
     
     # 6. Training Arguments
-    training_args = TrainingArguments(
+    training_args = SFTConfig(  # current TRL takes the text field and length here, not in SFTTrainer
+        dataset_text_field="text",
+        max_seq_length=Config.MAX_SEQ_LENGTH,
         output_dir="./results",
         num_train_epochs=Config.NUM_EPOCHS,
         per_device_train_batch_size=Config.BATCH_SIZE,
@@ -158,9 +159,7 @@ def train():
         train_dataset=train_dataset,
         eval_dataset=val_dataset,
         peft_config=peft_config,
-        dataset_text_field="text",
-        max_seq_length=Config.MAX_SEQ_LENGTH,
-        tokenizer=tokenizer,
+        processing_class=tokenizer,
         args=training_args
     )
     

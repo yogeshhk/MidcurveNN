@@ -19,6 +19,7 @@ import json
 import os
 import random
 import runpy
+import shutil
 import sys
 from pathlib import Path
 
@@ -29,6 +30,8 @@ RUN = "smoke__golden"
 COUNTS = {"train": 70, "val": 15, "test": 15}
 # Old text scripts need a model; this one is already in the Hugging Face cache (Apache-2.0).
 SMALL_MODEL = "HuggingFaceTB/SmolLM2-135M-Instruct"
+# Environment variable SMOKE_LIMIT=3 keeps slow methods (graph_old, finetuned_old, img2img, script) to 3 samples.
+LIMIT = int(os.environ.get("SMOKE_LIMIT", 0)) or None
 
 
 def pick(fits=lambda row: True):
@@ -205,13 +208,17 @@ def image(argv):
 
 
 def img2img():
-    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"# the legacy 256x256 GAN does not fit a 2 GB card
+    os.environ["CUDA_VISIBLE_DEVICES"] = "-1"  # the legacy 256x256 GAN does not fit a 2 GB card
     sys.path.insert(0, str(SRC))
     sys.path.insert(0, str(SRC / "image_based" / "methods" / "pix2pix" / "img2img"))
     import torch
     import main_img2img_pytorch as m
-    load = lambda split, shuffle: torch.utils.data.DataLoader(
-        m.ComboImageDataset(str(SMOKE / "combo" / split), m.transform), batch_size=m.batch_size, shuffle=shuffle)
+
+    def load(split, shuffle):
+        data = m.ComboImageDataset(str(SMOKE / "combo" / split), m.transform)
+        data.paths = data.paths[:LIMIT]
+        return torch.utils.data.DataLoader(data, batch_size=m.batch_size, shuffle=shuffle)
+
     m.load_Train, m.load_Test = load("train", True), load("test", False)
     out = SRC / "image_based" / "methods" / "pix2pix" / "img2img" / "runs" / RUN
     (out / "logs").mkdir(parents=True, exist_ok=True)
@@ -257,6 +264,13 @@ def graph_old(finetuned):
     out = base / name / "runs" / RUN
     out.mkdir(parents=True, exist_ok=True)
     data = str(SMOKE / "graph_raw")
+    if LIMIT:
+        few = SMOKE / ("graph_raw_%d" % LIMIT)
+        few.mkdir(exist_ok=True)
+        for dat in sorted((SMOKE / "graph_raw").glob("*.dat"))[::7][:LIMIT]:  # step 7: different shapes
+            for suffix in (".dat", ".mid"):
+                shutil.copy(dat.with_suffix(suffix), few)
+        data = str(few)
     if finetuned:
         common = ["--data", data, "--no-pretrained"]
         script("geometry_based/methods/" + name, "train.py",
@@ -295,6 +309,15 @@ def script(folder, name, argv):
         Config.MODEL_ID = SMALL_MODEL
         Config.TRAIN_FILE, Config.VAL_FILE, Config.TEST_FILE = (str(SMOKE / ("midcurve_llm_%s.csv" % s))
                                                                 for s in ("train", "val", "test"))
+        if LIMIT:
+            import pandas as pd
+            for key in ("TRAIN_FILE", "VAL_FILE", "TEST_FILE"):
+                full = Path(getattr(Config, key))
+                few = full.with_name("%s_%d.csv" % (full.stem, LIMIT))
+                pd.read_csv(full).head(LIMIT).to_csv(few, index=False)
+                setattr(Config, key, str(few))
+        Config.MAX_NEW_TOKENS = 64
+        Config.USE_FLASH_ATTENTION_2 = False  # flash_attn is not in the genai env
         Config.NEW_MODEL_NAME = str(out / "adapter")
         if "nemotron" in str(folder):
             Config.BASE_DIR = str(out)

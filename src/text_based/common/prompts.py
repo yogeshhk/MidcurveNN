@@ -23,8 +23,8 @@ FORMAT_SPEC = {
              "'midcurve n=<N> e=<E>', then one line of N 'x,y' points, then one line of E edges 'a-b' "
              "(indices into the midcurve points)."),
     "mcv2": ("Profile format: 'profile n=<N>' then one line of N 'x,y' integer points. Midcurve format: one line "
-             "per midcurve vertex, 'v<k> = mean(i,j,...)' meaning the mean of those profile point indices "
-             "(or 'v<k> = (x,y)' if no such mean exists), then a last line 'e a-b a-b ...' listing the "
+             "per midcurve vertex, numbered from 0: 'v0 = mean(i,j,...)' meaning the mean of those profile point "
+             "indices (or 'v0 = (x,y)' if no such mean exists), then a last line 'e a-b a-b ...' listing the "
              "edges between midcurve vertices."),
     "lines": ("A shape is a list of lines [((x1, y1), (x2, y2)), ...]; the profile is a closed loop of lines, "
               "the midcurve is a set of lines that may branch."),
