@@ -10,10 +10,6 @@ repo root gives a global picture without digging through every subfolder.
 ## Checks (author, 2026-12-25)
 In order. Each is ticked only when the author has seen it.
 
-**Before the Sunday post (2026-12-27)**
-- [ ] Post the LinkedIn draft (on the author's Desktop; scheduled). Its contact condition is for the post only, not the
-  README.
-
 **Research**
 - [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. `src/bench/make_variants.py` makes
   50 variants of each (picture pairs and rows with geometry), split by shape, in the ignored `src/data/variants/`. The
@@ -55,7 +51,6 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
       their headers say. Overflowing tables and the clipped Nemotron slide fixed the same day.
 - [ ] Build `environment_genai.yml` once from scratch and record the result. Done 2026-12-25, not yet seen: the
       conda recipe did not finish solving on conda 23.1; the packages now come from pip and the build works.
-- [ ] Check that the publisher PDFs under `publications/Midsurface_PhDThesis/` may be shared; if not, link the DOI.
 
 **Survey first (2D midcurves only)**
 - [ ] Reading table: every paper opened and read; input, output, branches, holes, arcs, data, metric, code, limits.
