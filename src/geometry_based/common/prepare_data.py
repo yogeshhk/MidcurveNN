@@ -178,6 +178,26 @@ def load_gold():
     return out
 
 
+GOLDEN = os.path.normpath(os.path.join(HERE, "..", "data", "golden", "shapes"))
+
+
+def load_golden(folder=GOLDEN):
+    """The golden shapes as sample dicts. profile holds all loops in turn; loop_sizes says where they end.
+
+    featurize() reads loop_sizes. The classical and cell-complex methods still expect one loop.
+    """
+    out = []
+    for name in sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".dat")):
+        loops = geom.read_loops(os.path.join(folder, name + ".dat"))
+        nodes = geom.read_pts(os.path.join(folder, name + ".mid"))
+        edges = geom.read_edges(os.path.join(folder, name + ".edges"))
+        deg = geom.degrees(len(nodes), edges)
+        out.append(dict(profile=np.concatenate(loops), loop_sizes=[len(p) for p in loops], nodes=nodes,
+                        edges=edges, w=float(min(geom.edge_lengths(p).min() for p in loops)), shape=name,
+                        deg_max=int(deg.max()), n_lat_edges=len(edges)))
+    return out
+
+
 def _to_json(s, extra=None):
     n = len(s["profile"])
     d = dict(

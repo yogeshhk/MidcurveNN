@@ -53,18 +53,47 @@ def _read_edges(path):
     return np.asarray(rows, np.int64)
 
 
+def _read_loops(path):
+    """Profile loops of a .dat file; loops (outline, holes) are separated by a blank line."""
+    loops, rows = [], []
+    with open(path) as f:
+        for line in f:
+            t = line.split()
+            if len(t) >= 2:
+                rows.append([float(t[0]), float(t[1])])
+            elif not t and rows:
+                loops.append(np.asarray(rows, np.float32))
+                rows = []
+    if rows:
+        loops.append(np.asarray(rows, np.float32))
+    return loops
+
+
+def load_shape(folder, name):
+    """One shape as {profile, mid, edges}; with holes also loop_sizes (profile = all loops in turn)."""
+    loops = _read_loops(os.path.join(folder, name + ".dat"))
+    g = dict(
+        profile=np.concatenate(loops),
+        mid=_read_pts(os.path.join(folder, name + ".mid")),
+        edges=_read_edges(os.path.join(folder, name + ".edges")),
+    )
+    if len(loops) > 1:
+        g["loop_sizes"] = np.asarray([len(p) for p in loops], np.int64)
+    return g
+
+
+def profile_loops(g, points=None):
+    """Split the profile (or a transformed copy of it) back into its loops."""
+    points = g["profile"] if points is None else points
+    sizes = g.get("loop_sizes")
+    return [points] if sizes is None else np.split(points, np.cumsum(sizes)[:-1])
+
+
 def load_raw(raw_dir=RAW_DIR):
-    """-> (splits dict, geom dict name -> {profile, mid, edges} as numpy arrays)."""
+    """-> (splits dict, geom dict name -> {profile, mid, edges[, loop_sizes]} as numpy arrays)."""
     with open(os.path.join(raw_dir, "splits.json")) as f:
         splits = json.load(f)
-    geom = {}
-    for name in splits["shapes"]:
-        geom[name] = dict(
-            profile=_read_pts(os.path.join(raw_dir, name + ".dat")),
-            mid=_read_pts(os.path.join(raw_dir, name + ".mid")),
-            edges=_read_edges(os.path.join(raw_dir, name + ".edges")),
-        )
-    return splits, geom
+    return splits, {name: load_shape(raw_dir, name) for name in splits["shapes"]}
 
 
 def geom_to_json(geom):
@@ -77,6 +106,8 @@ def geom_from_json(s):
     for k, v in d.items():
         out[k] = dict(profile=np.asarray(v["profile"], np.float32), mid=np.asarray(v["mid"], np.float32),
                       edges=np.asarray(v["edges"], np.int64).reshape(-1, 2))
+        if "loop_sizes" in v:
+            out[k]["loop_sizes"] = np.asarray(v["loop_sizes"], np.int64)
     return out
 
 
@@ -120,11 +151,11 @@ def render(g, pose, size=SIZE):
     ext, ctr = shape_frame(g)
     prof, s = xform(g["profile"], ctr, pose, ext, size)
     mpts, _ = xform(g["mid"], ctr, pose, ext, size)
-    pi = np.round(prof).astype(np.int32)
+    pi = profile_loops(g, np.round(prof).astype(np.int32))
     outline = np.zeros((size, size), np.uint8)
-    cv2.polylines(outline, [pi], True, 1, 1)
+    cv2.polylines(outline, pi, True, 1, 1)
     filled = np.zeros((size, size), np.uint8)
-    cv2.fillPoly(filled, [pi], 1)
+    cv2.fillPoly(filled, pi, 1)  # even-odd: a loop inside another is a hole
     mid = np.zeros((size, size), np.uint8)
     mi = np.round(mpts).astype(int)
     for a, b in g["edges"]:

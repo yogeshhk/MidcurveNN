@@ -58,10 +58,10 @@ def build_splits(split, n_train=20000, n_val=2000, n_test=1000, seeds=(0, 1, 2),
     raise ValueError("unknown split %r (iid | ood_deg4 | ood_size)" % split)
 
 
-def _insert_collinear(prof, nd_unused, rng, p=0.3, max_new=3):
+def _insert_collinear(prof, nd_unused, rng, p=0.3, max_new=3, budget=None):
     pts = []
     n = len(prof)
-    budget = NMAX - n
+    budget = NMAX - n if budget is None else budget
     for i in range(n):
         a, b = prof[i], prof[(i + 1) % n]
         pts.append(a)
@@ -74,10 +74,12 @@ def _insert_collinear(prof, nd_unused, rng, p=0.3, max_new=3):
     return np.asarray(pts)
 
 
-def featurize(profile, nodes, rng=None, augment=False, rot_aug=False):
+def featurize(profile, nodes, rng=None, augment=False, rot_aug=False, loop_sizes=None):
     """Return a dict of numpy arrays. Augmentation acts on profile and GT nodes together.
 
     rot_aug adds a uniform random rotation on top of the 90-degree augmentation (default off).
+    loop_sizes: for a shape with holes, the vertex count of each loop inside profile. Previous and next
+    edges then stay within a loop, and the convex/reflex flag is taken from the material side.
     """
     prof = np.asarray(profile, dtype=float).copy()
     nd = np.asarray(nodes, dtype=float).copy()
@@ -93,20 +95,36 @@ def featurize(profile, nodes, rng=None, augment=False, rot_aug=False):
         if rng.random() < 0.5:
             prof[:, 0] *= -1
             nd[:, 0] *= -1
+    loops = [prof] if loop_sizes is None else np.split(prof, np.cumsum(loop_sizes)[:-1])
+    if augment:
         if rng.random() < 0.5:
-            prof = prof[::-1].copy()
-        prof = _insert_collinear(prof, nd, rng) if rng.random() < 0.5 else prof
-        prof = np.roll(prof, int(rng.integers(len(prof))), axis=0)
+            loops = [p[::-1].copy() for p in loops]
+        if rng.random() < 0.5:
+            spare = NMAX - len(prof)
+            for i, p in enumerate(loops):
+                loops[i] = _insert_collinear(p, nd, rng, budget=spare)
+                spare -= len(loops[i]) - len(p)
+        loops = [np.roll(p, int(rng.integers(len(p))), axis=0) for p in loops]
+    prof = np.concatenate(loops)
+    n = len(prof)
+    if n > NMAX or len(nd) > K:
+        raise ValueError("shape too large for the models: %d vertices (max %d), %d nodes (max %d)"
+                         % (n, NMAX, len(nd), K))
     prof_n, nd_n, centre, he = geom.normalize(prof, nd)
-    n = len(prof_n)
-    nxt = np.roll(prof_n, -1, axis=0) - prof_n
-    prv = prof_n - np.roll(prof_n, 1, axis=0)
-    orient = 1.0 if geom.signed_area(prof_n) >= 0 else -1.0
-    cr = prv[:, 0] * nxt[:, 1] - prv[:, 1] * nxt[:, 0]
-    scale = np.maximum(np.linalg.norm(prv, axis=1) * np.linalg.norm(nxt, axis=1), 1e-12)
-    flag = np.where(np.abs(cr) / scale < 1e-6, 0.0, np.sign(cr) * orient)
+    parts = np.split(prof_n, np.cumsum([len(p) for p in loops])[:-1])
+    areas = [geom.signed_area(p) for p in parts]
+    outer = int(np.argmax(np.abs(areas)))
     feats = np.zeros((NMAX, FEAT_DIM), dtype=np.float32)
-    feats[:n] = np.concatenate([prof_n, prv, nxt, flag[:, None]], 1)
+    start = 0
+    for i, (p, area) in enumerate(zip(parts, areas)):
+        nxt = np.roll(p, -1, axis=0) - p
+        prv = p - np.roll(p, 1, axis=0)
+        orient = (1.0 if area >= 0 else -1.0) * (1.0 if i == outer else -1.0)
+        cr = prv[:, 0] * nxt[:, 1] - prv[:, 1] * nxt[:, 0]
+        scale = np.maximum(np.linalg.norm(prv, axis=1) * np.linalg.norm(nxt, axis=1), 1e-12)
+        flag = np.where(np.abs(cr) / scale < 1e-6, 0.0, np.sign(cr) * orient)
+        feats[start:start + len(p)] = np.concatenate([p, prv, nxt, flag[:, None]], 1)
+        start += len(p)
     mask = np.zeros(NMAX, dtype=bool)
     mask[:n] = True
     gt = np.zeros((K, 2), dtype=np.float32)
@@ -133,7 +151,7 @@ try:
 
         def __getitem__(self, i):
             s = self.samples[i]
-            return featurize(s["profile"], s["nodes"], self.rng, self.augment, self.rot_aug)
+            return featurize(s["profile"], s["nodes"], self.rng, self.augment, self.rot_aug, s.get("loop_sizes"))
 
     def collate(items):
         n = int(max(it["mask"].sum() for it in items))  # trim padding to the longest ring in the batch

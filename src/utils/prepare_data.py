@@ -109,6 +109,16 @@ def split_indices_by_base_shape(paths, test_shapes=TEST_SHAPES, val_shapes=VAL_S
     return train_idx, val_idx, test_idx
 
 
+def shape_holdout_indices(shapes, n_test=7, test_shapes=TEST_SHAPES):
+    """(train_indices, test_indices) for per-sample base shape labels (Bug 7).
+
+    Training gets no sample of a held-out shape; the test set is up to n_test samples of it.
+    """
+    held = [i for i, s in enumerate(shapes) if s in test_shapes]
+    train = [i for i, s in enumerate(shapes) if s not in test_shapes]
+    return train, held[:n_test]
+
+
 np.set_printoptions(threshold=sys.maxsize)
 
 

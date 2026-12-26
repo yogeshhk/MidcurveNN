@@ -25,6 +25,7 @@ SUITES = [
     ("image_based", "tests", "approach"),
     ("geometry_based", "tests", "approach"),
     ("text_based", "tests", "approach"),
+    ("bench", "tests", "approach"),
     ("image_based", "methods/unet/test_unet.py", "method"),
     ("image_based", "methods/pix2pix/test_pix2pix.py", "method"),
     ("image_based", "methods/pix2pix/img2img/test_img2img.py", "method"),

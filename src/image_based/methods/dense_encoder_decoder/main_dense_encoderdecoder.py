@@ -6,26 +6,21 @@ project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(o
 sys.path.append(project_root)
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))  # image_based/
 
-from utils.prepare_data import get_training_data
+from utils.prepare_data import get_training_data, shape_holdout_indices
 from utils.prepare_plots import save_results_grid_images
 
 from methods.dense_encoder_decoder.build_dense_encoderdecoder_model import dense_encoderdecoder
-import random
 import numpy as np
 
 DATA_FOLDER = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'image-pairs')
 
 if __name__ == "__main__":
-    profile_gray_objs, midcurve_gray_objs = get_training_data(datafolder=DATA_FOLDER)
+    profile_gray_objs, midcurve_gray_objs, shapes = get_training_data(
+        datafolder=DATA_FOLDER, return_shapes=True)
 
-    # Held-out split: reserve n_test samples for evaluation only, exclude them from training
-    # (previously the "test" set was a literal subset of what got trained on -- see
-    # analysis_report.md Bug 6).
-    n_test = min(7, len(profile_gray_objs))
-    all_indices = list(range(len(profile_gray_objs)))
-    test_indices = random.sample(all_indices, n_test)
-    test_index_set = set(test_indices)
-    train_indices = [i for i in all_indices if i not in test_index_set]
+    # Held-out split by base shape (analysis_report.md Bug 7): no variant of the test shape is
+    # trained on, and the test samples are variants of that unseen shape.
+    train_indices, test_indices = shape_holdout_indices(shapes)
 
     test_profiles_raw = [profile_gray_objs[i] for i in test_indices]
     test_gt_raw       = [midcurve_gray_objs[i] for i in test_indices]

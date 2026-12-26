@@ -53,6 +53,36 @@ def _read_edges(path):
     return out
 
 
+GOLDEN_DIR = os.path.join(_SRC, "data", "golden", "shapes")
+
+
+def read_loops(path):
+    """Profile loops of a .dat file; loops (outline, holes) are separated by a blank line."""
+    loops, pts = [], []
+    with open(path, "r", encoding="utf-8") as fh:
+        for line in fh:
+            t = line.split()
+            if len(t) >= 2:
+                pts.append((float(t[0]), float(t[1])))
+            elif not t and pts:
+                loops.append(np.array(pts, dtype=float))
+                pts = []
+    if pts:
+        loops.append(np.array(pts, dtype=float))
+    return loops
+
+
+def load_golden(folder=GOLDEN_DIR):
+    """{name: {loops, midcurve, edges}} of the golden shapes.
+
+    The codecs and canonicalise() still take one loop, so a shape with holes cannot be encoded yet.
+    """
+    names = sorted(f[:-4] for f in os.listdir(folder) if f.endswith(".dat"))
+    return {s: dict(loops=read_loops(os.path.join(folder, s + ".dat")),
+                    midcurve=_read_xy(os.path.join(folder, s + ".mid")),
+                    edges=_read_edges(os.path.join(folder, s + ".edges"))) for s in names}
+
+
 def load_raw(raw_dir=RAW_DIR):
     with open(os.path.join(raw_dir, "splits.json"), "r", encoding="utf-8") as fh:
         splits = json.load(fh)

@@ -23,6 +23,22 @@ def read_pts(path):
     return np.asarray(rows, dtype=float)
 
 
+def read_loops(path):
+    """Profile loops of a .dat file; loops (outline, holes) are separated by a blank line."""
+    loops, rows = [], []
+    with open(path, "r") as f:
+        for line in f:
+            parts = line.split()
+            if len(parts) >= 2:
+                rows.append([float(parts[0]), float(parts[1])])
+            elif not parts and rows:
+                loops.append(np.asarray(rows, dtype=float))
+                rows = []
+    if rows:
+        loops.append(np.asarray(rows, dtype=float))
+    return loops
+
+
 def read_edges(path):
     out = []
     with open(path, "r") as f:

@@ -56,10 +56,13 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
 
 **Benchmark in `src/bench/`**
 - [ ] One master JSON per shape; pictures, graphs and text are generated from it; fixed split lists.
-- [ ] One scoring script, tested on cases with known answers.
+- [x] One scoring script, tested on cases with known answers: `src/bench/score.py` (2026-12-26).
 - [ ] Generator of shape families with exact answers; some families never shown in training.
-- [ ] Teach the track loaders to read shapes with holes (several profile loops) before using the golden data.
-- [ ] Treat 1my and my as one shape in any train and test split (same profile points).
+- [x] Track loaders read shapes with holes (several profile loops), 2026-12-26.
+- [ ] Use holes beyond loading: the image `run.py` still reads only `data/raw`; the classical, cell-complex and graph
+  methods and the text codecs still assume one loop; some golden shapes exceed the graph models' vertex or node limits.
+- [ ] Golden `Rectw2Holes`: both holes are one ring joined by a slit. Decide whether to store two loops.
+- [x] Treat 1my and my as one shape in any train and test split (`src/bench/make_variants.py`).
 - [ ] Score the rules, then the existing methods with at least three seeds, then adapted methods of other people.
 
 **New approaches**
@@ -142,9 +145,12 @@ Reports: `docs/analysis_report.md` in each approach folder.
       3 phases per the "Code Analysis Reports" note in `CLAUDE.md`) -- NOT fixed by Bug 6;
       held-out samples can still be rotated/translated variants of a training shape. **Split
       strategy decided 2026-08-02: leave-one-shape-out** -- see "Decided, ready to execute next
-      session" below.
-- [ ] Bug 11 (MEDIUM) -- `unet-splits/` cannot be regenerated from raw data -- related to Bug 7,
-      same decided fix applies (regenerate together, once execution starts)
+      session" below. Code fixed 2026-12-26: `src/bench/make_shape_splits.py` builds shape-wise splits beside the
+      old data and the four encoder-decoder drivers hold out a whole shape. Open: the UNet and pix2pix loaders still
+      read the old leaked folders, and nothing is retrained.
+- [ ] Bug 11 (MEDIUM) -- `unet-splits/` cannot be regenerated from raw data -- the same script rebuilds them from
+      `data/raw` into `image_based/data/shape_split/` (2026-12-26). Open: point the UNet and pix2pix loaders there at
+      the next retraining.
 
 ### `src/geometry_based/docs/analysis_report.md` -- open again (2026-12-25)
 
