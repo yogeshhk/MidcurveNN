@@ -2,14 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## New approach is private (author, 2026-12-25)
+## Private folder
 
-Order: write the paper; it is accepted; present it at the conference; then, around that time, make public only this
-approach (its paper's TeX folder) and add it to the deck as its own unit under geometry. Until then nothing about it
-goes into any tracked file, slide deck, post or PDF: the repo is public. All of it stays under `private/`
-(git-ignored; the E: mirror is its only backup): notes in `private/`, code in `private/code/`, the paper in
-`private/paper/`, its slides in `private/slides/` (a self-contained deck for now; its `.tex` files join the main midcurve
-deck later). Do not copy any of it to a public folder without the author's yes.
+Never copy, quote or describe anything from `private/` in a tracked file, deck, post or PDF without the author's yes.
+Read `private/CLAUDE.md`, where present, before working in it.
 
 ## Status: resumed as three independent tracks (2026-11-02)
 

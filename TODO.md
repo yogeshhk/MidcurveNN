@@ -3,8 +3,10 @@
 Index only, not a duplicate: points at where the real plans/status live so "what's next" from the
 repo root gives a global picture without digging through every subfolder.
 
-## Author: now
-- [ ] Commit and push the README positioning, this file and the LinkedIn draft.
+**Parked (author, 2026-12-26).** No new work until a masters or research student takes the project up. Every open item
+below waits.
+
+## Parked
 
 ## Smoke tests (author, 2026-12-26)
 CPU only from now on (author). LM Studio is not needed for what is left. Details: `src/proposal/SMOKE_STATUS.md`.
@@ -26,9 +28,7 @@ In order. Each is ticked only when the author has seen it.
   tracks do not load it yet.
 - [ ] Benchmark the existing approaches: not done (no run on the golden data yet).
 - [ ] New papers folder, reorganised beside the old papers: not done.
-- [ ] Paper on the new approach: not started. The research notes are local only.
 - [ ] New `.tex` files for the slide deck: not done.
-- [ ] Co-scientist way of working: stated in `CLAUDE.md` and below. No new approach has been proposed and evaluated yet.
 
 ## Direction: Claude Code as co-scientist (author, 2026-12-25)
 
@@ -39,10 +39,6 @@ Adds to the programme below. Midcurves only.
 
 **Approaches**
 - [ ] Claude proposes further geometry approaches for the author to evaluate.
-
-**Papers (Opus tasks)**
-- [ ] A new paper, kept local in `private/paper/` until it is accepted and presented; existing papers and the thesis are
-  not edited.
 
 **Outreach**
 - [ ] Find a conference to present the work, and a route to guide M.Tech students.
@@ -68,10 +64,6 @@ approach open at a time. The correct answer is the clean CAD midcurve, not the m
 - [ ] Golden `Rectw2Holes`: both holes are one ring joined by a slit. Decide whether to store two loops.
 - [x] Treat 1my and my as one shape in any train and test split (`src/bench/make_variants.py`).
 - [ ] Score the rules, then the existing methods with at least three seeds, then adapted methods of other people.
-
-**New approaches**
-- [ ] After the benchmark: built in `private/code/`, following the author's local research plan; moved into
-  `src/<approach>/methods/` only when its paper is public.
 
 **Papers**
 - [ ] `publications/shared/` and `publications/papers/<topic>/`, starting with the survey; copy only, move nothing.
