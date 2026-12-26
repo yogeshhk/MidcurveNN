@@ -17,6 +17,10 @@ CPU only from now on (author). LM Studio is not needed for what is left. Details
 In order. Each is ticked only when the author has seen it.
 
 **Research**
+- [ ] Next session (author, 2026-12-26; an Opus task): re-look at the image-based methods (simple, dense and CNN
+  encoder-decoders, and their counterparts) on variants of the golden shapes, about 150 per shape
+  (`make_variants.py --per-shape 150`; the default is 50), split by shape, and see what can be improved. Text and LLM
+  methods are left out as too heavy; the graph-to-graph track is not ready.
 - [ ] Dataset: 43 approved golden shapes are in `src/data/golden/`. `src/bench/make_variants.py` makes
   50 variants of each (picture pairs and rows with geometry), split by shape, in the ignored `src/data/variants/`. The
   tracks do not load it yet.
