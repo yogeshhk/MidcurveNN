@@ -2,7 +2,7 @@
 
 Run from `src/image_based`: `conda run -n genai python run.py train --model unet --split pose --tag h1 --epochs 30 --steps 100 --skip-done`
 Table: `conda run -n genai python common/collect_results.py`
-Layout: reorganised 2026-11-03 into `common/`, `methods/<method>/[enhanced/]`, `docs/`, `tests/` (see `../proposal/08_REORG_PLAN.md`).
+Layout: reorganised 2026-11-03 into `common/`, `methods/<method>/[enhanced/]`, `docs/`, `tests/`.
 
 - [x] P4.1 image_based layout: methods/, common/, run folders moved, run.py and collect_results updated, tests equal to baseline
 - [ ] Split `tests/test_image_track.py` per method (kept whole: it iterates the registry)

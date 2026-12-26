@@ -17,7 +17,7 @@ same shapes. Treat them as leaked, not as generalisation.
 
 ## What is built (new track)
 
-Reorganised on 2026-11-03 (plan: `../proposal/08_REORG_PLAN.md`); same template as `image_based/` and `geometry_based/`.
+Reorganised on 2026-11-03; same template as `image_based/` and `geometry_based/`.
 
 ```
 text_based/

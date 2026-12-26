@@ -294,6 +294,47 @@ def text(argv):
     run.main(["--n" if a == "--max-rows" else a for a in argv])  # "conda run" swallows --n
 
 
+def keep_outputs_in(out):
+    """Some old scripts copy or save their picture grid over committed files. Keep those writes inside out."""
+    from utils import prepare_plots
+
+    def inside(path):
+        return out.resolve() in Path(path).resolve().parents
+
+    copy2, save_grid = shutil.copy2, prepare_plots.save_results_grid_brep
+
+    def guarded_copy(src, dst, **kwargs):
+        if inside(dst):
+            return copy2(src, dst, **kwargs)
+        print("smoke: copy skipped, outside the run folder: %s" % dst)
+        return dst
+
+    def guarded_grid(profiles, truths, preds, save_path, **kwargs):
+        if not inside(save_path):
+            save_path = str(out / "results" / Path(save_path).name)
+        return save_grid(profiles, truths, preds, save_path=save_path, **kwargs)
+
+    shutil.copy2, prepare_plots.save_results_grid_brep = guarded_copy, guarded_grid
+
+
+def ask_server():
+    """Start the old API in this process (no network port), and send one valid and one open profile."""
+    from fastapi.testclient import TestClient
+
+    import model_server
+    good = {"points": [[0, 0], [10, 0], [10, 30], [0, 30]], "lines": [[0, 1], [1, 2], [2, 3], [3, 0]],
+            "segments": [[0, 1, 2, 3]]}
+    with TestClient(model_server.app) as client:  # "with" runs the start-up step that loads the model
+        health = client.get("/health").json()
+        assert health["model_loaded"], health
+        valid = [client.post("/validate", json=p).json()["is_valid"] for p in (good, dict(good, lines=good["lines"][:3]))]
+        assert valid == [True, False], valid
+        for url, body in (("/predict", {"profile": good}), ("/batch_predict", [good])):
+            reply = client.post(url, json=body)
+            print(url, reply.status_code, str(reply.json())[:300])
+            assert reply.status_code == 200
+
+
 def script(folder, name, argv):
     """Run an old script as __main__. If it has a Config class, point it at the smoke data and SMALL_MODEL."""
     folder = SRC / folder
@@ -322,11 +363,15 @@ def script(folder, name, argv):
         if "nemotron" in str(folder):
             Config.BASE_DIR = str(out)
         Config.NUM_EPOCHS = 1
+    keep_outputs_in(out)
     old_argv, old_cwd = sys.argv, os.getcwd()
     sys.argv = [str(folder / name)] + argv
     os.chdir(out)
     try:
-        runpy.run_path(str(folder / name), run_name="__main__")
+        if name == "model_server.py":
+            ask_server()
+        else:
+            runpy.run_path(str(folder / name), run_name="__main__")
     finally:
         sys.argv = old_argv
         os.chdir(old_cwd)

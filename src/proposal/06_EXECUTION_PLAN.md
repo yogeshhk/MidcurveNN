@@ -1,6 +1,6 @@
 # MidcurveNN: multi-session execution plan (written 2026-11-02)
 
-Read `HANDOFF.md` first (state at 2026-11-01), then this file. This file is the single source of
+This file is the single source of
 truth for "what is next". Every session and every agent must tick items here AND in the matching
 per-track `TODO.md` as soon as an item finishes, so an abrupt stop loses nothing.
 
@@ -159,5 +159,5 @@ Format: `date time | agent | item id | result in one line | files touched`
 - Graph results: `src/geometry_based/methods/<method>/runs/<split>__<tag>/metrics.json`, summary `src/proposal/RESULTS_graph.md`.
 - Text results: none yet; runs will go to `src/text_based/methods/<method>/[enhanced/]runs/`; `src/proposal/RESULTS_text.md` will be created in Session 3.
 - Table helper for images: `src/image_based/common/collect_results.py` (scans all method run folders).
-- Layout, move log and rollback: `src/proposal/08_REORG_PLAN.md`; tests: `src/run_all_tests.py` (one process per approach).
+- Tests: `src/run_all_tests.py` (one process per approach).
 - New methods (for example the GDL / EquiCollapse method) go in `src/<approach>/methods/<name>/` with their own README, model.py, runs/, tests/.

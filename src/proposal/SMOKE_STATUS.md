@@ -81,8 +81,20 @@ First session:
 - Runs with the real models: need the downloads below. The old Qwen script's default `USE_FLASH_ATTENTION_2 = True`
   needs the `flash_attn` package, which was switched off for the smoke run; set it to False in its `config.py` first.
 - Blocked: Keras versions and Kaggle notebooks (TensorFlow), code_t5 (model), ludwig (package).
-- Not tried: the old text folders' other scripts (`evaluate.py`, `hf_sft_trainer.py`, `unsloth_trainer.py`,
-  `fewshot_prompter.py`, `model_server.py`).
+- CPU only since 2026-12-26 (author): set `CUDA_VISIBLE_DEVICES=-1`. The runs marked GPU above were made before that
+  and have not been repeated on the CPU.
+- Old text scripts, on the CPU with the SmolLM2 stand-in and `SMOKE_LIMIT=3`:
+
+| Script | State |
+|---|---|
+| nemotron `evaluate.py` | pass, 3 rows, 750 s; output not parseable, as expected |
+| nemotron `fewshot_prompter.py` | model loads; stopped during the first row, no verdict |
+| nemotron `hf_sft_trainer.py`, `unsloth_trainer.py`, `train_unsloth.py`, `run_demo.py` | not run; the trainers use 4-bit loading and an 8-bit optimiser, which may not work on a CPU |
+| qwen `data_validator.py`, `evaluate.py`, `error_analysis.py`, `model_server.py` | not run |
+
+  Example: `Invoke-Smoke script text_based/methods/nemotron_qlora fewshot_prompter.py`. `smoke_golden.py` now keeps the
+  picture grids of these scripts inside the run folder, and tests `model_server.py` in-process without a network port
+  (this server check has not been run yet).
 
 ## Models that need the author's yes before download (sizes approximate, check licences)
 

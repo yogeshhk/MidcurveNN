@@ -32,7 +32,7 @@ geometry_based/
   docs/             analysis_report.md
 ```
 
-Reorganised on 2026-11-03 (plan: `../proposal/08_REORG_PLAN.md`); `geom.py`, `dataset.py`, `losses.py`, `evaluate.py` and
+Reorganised on 2026-11-03; `geom.py`, `dataset.py`, `losses.py`, `evaluate.py` and
 `prepare_data.py` moved to `common/`. Run folders live in `methods/<method>/runs/<split>__<tag>/`.
 
 | method folder | `--model` | state |

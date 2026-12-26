@@ -19,7 +19,7 @@ not copied here so they cannot go stale). Task list: `TODO.md`.
 
 ## Layout
 
-Reorganised on 2026-11-03 (plan: `../proposal/08_REORG_PLAN.md`). One folder per method; the same template is used by
+Reorganised on 2026-11-03. One folder per method; the same template is used by
 `geometry_based/` and `text_based/`.
 
 ```

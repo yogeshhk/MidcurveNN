@@ -7,7 +7,7 @@
 
 Why separate processes: each approach has its own `common` and `methods` packages, and several old scripts define
 generic module names (config, utils), so suites cannot share one interpreter. Known failures that predate the
-2026-11-03 reorganisation are listed in proposal/08_REORG_PLAN.md (baseline table) and in KNOWN below.
+2026-11-03 reorganisation are listed in KNOWN below.
 
 Exit status: 1 if any suite has a failure or error that is not in KNOWN, else 0. A suite that fails only in known
 ways is printed with the mark "[KNOWN old failure]".

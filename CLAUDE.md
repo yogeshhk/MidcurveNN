@@ -14,7 +14,7 @@ deck later). Do not copy any of it to a public folder without the author's yes.
 ## Status: resumed as three independent tracks (2026-11-02)
 
 The 2026-08-13 close-out (below) is superseded for new work. The live plan is
-`src/proposal/06_EXECUTION_PLAN.md` (read `src/proposal/HANDOFF.md` first for the state at 2026-11-01).
+`src/proposal/06_EXECUTION_PLAN.md`.
 Tick items in that file and in the matching per-track `TODO.md` as soon as they finish.
 
 ### New per-track workflow
@@ -59,8 +59,7 @@ The notes below describe the legacy code and remain true for it.
 Remaining Phase I and Phase II work was converted into GitHub issues rather than fixed. Phase III was promoted from a hibernated bug list to
 a written MS/PhD research topic
 (`publications/Midcurve_LaTeX/Main_TwoPager_MidcurveNN_GeometryResearch.tex`, 2 pages; a 12-slide
-square LinkedIn carousel in `Main_Carousel_MidcurveNN_GeometryResearch.tex`; and an announcement
-draft in `publications/linkedin_post_2026-08-13.md`).
+square LinkedIn carousel in `Main_Carousel_MidcurveNN_GeometryResearch.tex`).
 
 Build gotcha for the carousel: beamer has **no** `aspectratio=11` option (tried; 100 errors, no
 PDF). The square page comes from re-invoking `\geometry{papersize={128mm,128mm}}` *after* the class
@@ -90,8 +89,7 @@ Input: 2D closed polygon (`.dat` file = profile points). Output: midcurve polyli
 
 ## Directory Structure
 
-Reorganised on 2026-11-03 into one template for all three approaches (plan and move log:
-`src/proposal/08_REORG_PLAN.md`, `08_moves.csv`, `08_moves_done.csv`; rollback: `08_rollback.py`).
+Reorganised on 2026-11-03 into one template for all three approaches.
 
 ```
 src/
@@ -257,7 +255,7 @@ cd text_based     && conda run -n genai python -m pytest -q  # Phase II  (tests/
 ```
 Each approach has its own `common` and `methods` packages, so the three suites must not share one pytest process.
 Method-local legacy suites (`methods/unet/test_unet.py`, `methods/pix2pix/test_pix2pix.py`, ...) run one file per
-process; `run_all_tests.py` lists them. Known pre-existing failures are in `src/proposal/08_REORG_PLAN.md` (baseline).
+process; `run_all_tests.py` lists them. Known pre-existing failures are in `KNOWN` in `run_all_tests.py`.
 
 ### Run benchmark
 ```bash

@@ -5,7 +5,13 @@ repo root gives a global picture without digging through every subfolder.
 
 ## Author: now
 - [ ] Commit and push the README positioning, this file and the LinkedIn draft.
-- [ ] Finish the repository history clean-up, then work from a fresh clone (commit first, or today's changes are lost).
+
+## Smoke tests (author, 2026-12-26)
+CPU only from now on (author). LM Studio is not needed for what is left. Details: `src/proposal/SMOKE_STATUS.md`.
+- [ ] Old Nemotron scripts: `evaluate.py` passes (3 rows, 750 s). `fewshot_prompter.py` was started and stopped
+  unfinished; `hf_sft_trainer.py`, `unsloth_trainer.py`, `train_unsloth.py`, `run_demo.py` not run.
+- [ ] Old Qwen scripts not run: `data_validator.py`, `evaluate.py`, `error_analysis.py`, `model_server.py`.
+- [ ] Blocked: TensorFlow versions and Kaggle notebooks, `ludwig` (packages), `code_t5` and the real models (downloads).
 
 ## Checks (author, 2026-12-25)
 In order. Each is ticked only when the author has seen it.
@@ -79,8 +85,7 @@ places as they finish.
 | Text | Built, NOT RUN. Next: LM Studio timing probe (Session 3) | none |
 
 2026-11-03: the three approach folders were reorganised into one template (`common/`, `methods/<method>/`,
-`docs/`, `tests/`; old code stays at each method's top level, standard versions in `enhanced/`). Plan, move log and
-rollback: `src/proposal/08_REORG_PLAN.md`. This closes the `_legacy/` decision: there is no `_legacy/` folder.
+`docs/`, `tests/`; old code stays at each method's top level, standard versions in `enhanced/`). This closes the `_legacy/` decision: there is no `_legacy/` folder.
 
 Pending decisions needing the user, one at a time: publications moves and zip, GPU QLoRA. Legacy numbers are leaked; the earlier image UNet 0.998 used a leaky
 3-channel input and is being re-measured with 1-channel input.
@@ -99,8 +104,7 @@ GitHub issue or promoted to a research proposal. Nothing was left half-done on d
   (compiles to exactly 2 pages, for back-to-back printing). Three companion pieces:
   a 12-slide 1:1 LinkedIn carousel
   ([`Main_Carousel_MidcurveNN_GeometryResearch.tex`](publications/Midcurve_LaTeX/Main_Carousel_MidcurveNN_GeometryResearch.tex),
-  upload the PDF directly as a document post), an announcement draft in
-  [`publications/linkedin_post_2026-08-13.md`](publications/linkedin_post_2026-08-13.md), and a status
+  upload the PDF directly as a document post), and a status
   banner on `README.md`.
 - **Nothing was regenerated or retrained** in the legacy Phase I datasets: regenerating them without
   also retraining would have left the repo in a worse state than it was in.

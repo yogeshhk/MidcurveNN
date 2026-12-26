@@ -108,7 +108,7 @@ src/
 ├── data/golden/                # approved reference midcurves (not yet used by the tracks)
 ├── bench/                      # builds the golden data and its variants; review/ holds the pictures and verdicts
 ├── utils/                      # shared legacy data prep / plotting (do not run prepare_data.py: it deletes datasets)
-├── proposal/                   # plans, 06_EXECUTION_PLAN.md (live), 08_REORG_PLAN.md, RESULTS_*.md
+├── proposal/                   # plans, 06_EXECUTION_PLAN.md (live), RESULTS_*.md
 │
 ├── image_based/                # Phase I   | the same template in all three approaches
 ├── geometry_based/             # Phase III |
@@ -130,7 +130,7 @@ src/
 Each method folder has its own `README.md`. Each run folder `methods/<method>/[enhanced/]runs/<split>__<tag>/` holds
 `metrics.json`, `grid.png`, `log.csv`, `args.json` and a git-ignored `best.pt`. The older per-method code (Keras scripts,
 notebooks, `finetuning/`, `nemotron3/`) stays at the top of its method folder; its figures were measured under leakage.
-The reorganisation of 2026-11-03 is logged in `src/proposal/08_REORG_PLAN.md`.
+
 
 Each of `image_based/`, `geometry_based/`, and `text_based/` has an `analysis_report.md`
 documenting known bugs, design risks, and accuracy recommendations for that approach
